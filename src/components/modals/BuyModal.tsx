@@ -56,19 +56,19 @@ export const BuyModal: React.FC<BuyModalProps> = ({ item, onClose, onSuccess }) 
   return (
     <div id="buy-modal" className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="modal-backdrop absolute inset-0" onClick={onClose} />
-      <div className="animate-modal-enter relative bg-[#F6F4EE] border border-[#080808]/25 max-w-md w-full p-5 shadow-editorial-lg z-10 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-3 border-b border-[#080808]/15">
+      <div className="relative bg-[#F6F4EE] border-2 border-[#080808] max-w-md w-full p-5 shadow-[6px_6px_0px_#080808] z-10 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between pb-3 border-b-2 border-[#080808]">
           <div>
-            <span className="font-mono text-[10px] font-bold text-[#FF4B0A] uppercase tracking-wider">
+            <span className="text-[10px] font-extrabold text-[#FF4B0A] uppercase tracking-wider">
               Reserve &amp; MNP Port
             </span>
-            <h3 id="modal-number-title" className="font-display text-2xl text-[#080808] uppercase tabular-nums">
+            <h3 id="modal-number-title" className="font-display text-2xl text-[#080808] uppercase">
               {item.number}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 bg-white border border-[#080808]/20 flex items-center justify-center text-[#080808] font-bold hover:border-[#080808] transition-colors"
+            className="w-8 h-8 bg-white border-2 border-[#080808] flex items-center justify-center text-[#080808] font-extrabold hover:bg-[#FF4B0A] hover:text-white"
           >
             ✕
           </button>

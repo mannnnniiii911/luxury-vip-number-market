@@ -37,29 +37,27 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
   loading,
 }) => {
   return (
-    <section className="px-3 sm:px-4 lg:px-8 py-6 bg-[#F6F4EE]">
-      <div id="catalog-heading" className="flex flex-wrap items-end justify-between gap-2 mb-5 pb-3 border-b border-[#080808]/10">
+    <section className="px-3 sm:px-4 lg:px-8 py-6">
+      {/* Section Header */}
+      <div id="catalog-heading" className="flex flex-wrap items-center justify-between gap-2 mb-5">
         <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF4B0A] block mb-1">
-            {isWishlistView ? 'SAVED SELECTION' : 'VERIFIED ARCHIVE'}
-          </span>
           <h2 className="font-display text-3xl sm:text-4xl text-[#080808] uppercase leading-none">
             {isWishlistView
-              ? 'YOUR WISHLIST'
+              ? 'SAVED WISHLIST NUMBERS'
               : category === 'All'
-                ? 'VIP NUMBER CATALOG'
-                : `${category} COLLECTION`}
+              ? 'VIP NUMBER CATALOG'
+              : `${category} COLLECTION`}
           </h2>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#080808]/65 mt-1">
+            Showing {items.length} of {totalCount} verified numbers
+          </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="font-mono text-xs font-semibold text-[#080808]/65">
-            {items.length} of {totalCount} numbers
-          </span>
+        <div className="flex items-center gap-2">
           {isWishlistView && items.length > 0 && (
             <button
               onClick={() => openMultiEnquireWhatsApp(items)}
-              className="px-3.5 py-1.5 bg-[#FF4B0A] text-white text-[11px] font-bold uppercase tracking-wider hover:bg-[#080808] transition-colors"
+              className="px-3 py-1.5 bg-[#FF4B0A] border-2 border-[#080808] text-white text-xs font-extrabold uppercase tracking-wider hover:bg-[#080808] transition-colors"
             >
               Enquire All ({items.length})
             </button>
@@ -67,9 +65,9 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
           {(category !== 'All' || isWishlistView) && (
             <button
               onClick={onReset}
-              className="px-3 py-1.5 bg-white border border-[#080808]/25 text-[11px] font-bold uppercase tracking-wider text-[#080808] hover:border-[#080808] transition-colors"
+              className="px-3 py-1.5 bg-white border-2 border-[#080808] text-xs font-extrabold uppercase tracking-wider text-[#080808] hover:bg-[#FF4B0A] hover:text-white transition-colors"
             >
-              {isWishlistView ? '← Back to Catalog' : 'Reset Category ✕'}
+              {isWishlistView ? 'Back to Catalog' : 'Reset Filter ✕'}
             </button>
           )}
         </div>
@@ -84,29 +82,29 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
-              className="bg-white border border-[#080808]/15 p-4 h-48 animate-pulse flex flex-col justify-between"
+              className="bg-white border-2 border-[#080808] p-4 h-48 animate-pulse flex flex-col justify-between"
             >
-              <div className="h-3.5 w-20 bg-[#080808]/10" />
-              <div className="h-7 w-3/4 bg-[#080808]/15" />
-              <div className="h-8 w-full bg-[#080808]/10" />
+              <div className="h-4 w-20 bg-[#080808]/10" />
+              <div className="h-8 w-3/4 bg-[#080808]/15" />
+              <div className="h-9 w-full bg-[#080808]/10" />
             </div>
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-white border border-[#080808]/20 p-10 text-center shadow-editorial-sm">
+        <div className="bg-white border-2 border-[#080808] p-10 text-center shadow-[4px_4px_0px_#080808]">
           <p className="font-display text-3xl text-[#080808] uppercase">
-            {isWishlistView ? 'YOUR WISHLIST IS EMPTY' : 'NO MATCHING NUMBERS'}
+            {isWishlistView ? 'YOUR WISHLIST IS EMPTY' : 'NO NUMBERS FOUND'}
           </p>
-          <p className="text-sm text-[#080808]/65 mt-1.5 mb-5 max-w-md mx-auto">
+          <p className="text-sm font-medium text-[#080808]/70 mt-1 mb-4">
             {isWishlistView
-              ? 'Save favourite VIP numbers using the heart icon on any card to compare availability and enquire together.'
-              : 'Adjust your search digits, pattern mode, or price bracket to explore available numbers.'}
+              ? 'Tap the heart icon on any VIP number card to save it here.'
+              : 'Try clearing your search or selecting another category or price range.'}
           </p>
           <button
             onClick={onReset}
-            className="px-5 py-2.5 bg-[#080808] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#06C3DF] hover:text-[#080808] transition-colors"
+            className="px-5 py-2.5 bg-[#06C3DF] border-2 border-[#080808] text-[#080808] text-xs font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#080808]"
           >
-            Explore All Numbers
+            Show All Numbers
           </button>
         </div>
       ) : (

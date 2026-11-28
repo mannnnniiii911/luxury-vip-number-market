@@ -418,12 +418,6 @@ export default function HomePage() {
 
   const displayTotal = isWishlistTab ? displayItems.length : activeTotal;
 
-  const activeFilterCount =
-    (selectedCategory !== 'All' ? 1 : 0) +
-    (priceFilter !== 'all' ? 1 : 0) +
-    (sortFilter !== 'default' ? 1 : 0) +
-    (searchQuery.trim() ? 1 : 0);
-
   // ── Render ────────────────────────────────────────────────────────
   return (
     <>
@@ -433,12 +427,7 @@ export default function HomePage() {
         className="relative w-full max-w-[420px] min-h-screen bg-[#F6F4EE] flex flex-col overflow-x-hidden transition-all duration-300 desktop-mode"
       >
         {/* Fixed Header */}
-        <BrandHeader
-          onReset={handleReset}
-          onOpenMenu={() => setIsDrawerOpen(true)}
-          wishlistCount={wishlist.size}
-          onOpenWishlist={() => handleTabChange('wishlist')}
-        />
+        <BrandHeader onReset={handleReset} onOpenMenu={() => setIsDrawerOpen(true)} />
 
         {/* Main Scroll Area */}
         <main className="flex-1 overflow-y-auto" id="main-content">
@@ -446,11 +435,9 @@ export default function HomePage() {
           <HeroBanner
             searchQuery={searchQuery}
             searchMode={searchMode}
-            activeFilterCount={activeFilterCount}
             onSearch={setSearchQuery}
             onSearchModeChange={setSearchMode}
             onOpenFilter={() => setFilterOpen(true)}
-            onResetAll={handleReset}
           />
 
           {/* Price Range Filter */}
@@ -520,10 +507,7 @@ export default function HomePage() {
           {/* Discovery sections (catalog tab only) */}
           {activeTab === 'catalog' && (
             <>
-              <TrendingCollections
-                allNumbers={allInventory || items}
-                onSelectCategory={handleSelectCategory}
-              />
+              <TrendingCollections onSelectCategory={handleSelectCategory} />
               <HowItWorks />
               <TrustGuarantees />
               <TrustCentre />
@@ -587,11 +571,9 @@ export default function HomePage() {
 
       <NumberDetailModal
         item={detailItem}
-        allNumbers={allInventory || items}
         isWishlisted={detailItem ? wishlist.has(detailItem.id) : false}
         isCompared={detailItem ? compareList.some((c) => c.id === detailItem.id) : false}
         onClose={() => setDetailItem(null)}
-        onSelectSimilar={handleInspectNumber}
         onToggleWishlist={handleToggleWishlist}
         onToggleCompare={handleToggleCompare}
         onBuy={(item) => setBuyItem(item)}

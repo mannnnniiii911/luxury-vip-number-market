@@ -14,30 +14,29 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
 }) => {
   return (
     <section
-      className="bg-[#F6F4EE] border-b border-[#080808]/15 px-4 lg:px-8 py-3"
+      className="bg-[#F6F4EE] border-b-2 border-[#080808] px-4 lg:px-8 py-3.5"
       data-purpose="price-range-filter"
       aria-label="Price Range Filter"
     >
-      <div className="flex items-center justify-between gap-2 mb-2">
+      <div className="flex items-center justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 bg-[#FF4B0A] inline-block" />
-          <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#080808]">
+          <span className="w-2 h-2 bg-[#FF4B0A] inline-block" />
+          <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#080808]">
             PRICE RANGE
           </h3>
         </div>
         {selectedPrice !== 'all' && (
           <button
-            type="button"
             onClick={() => onSelectPrice('all')}
-            className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#FF4B0A] hover:underline"
+            className="text-[11px] font-extrabold uppercase tracking-wider text-[#FF4B0A] hover:underline"
           >
-            Clear Price Filter
+            CLEAR
           </button>
         )}
       </div>
 
       <div className="overflow-x-auto lg:overflow-visible no-scrollbar">
-        <div className="flex lg:flex-wrap items-center gap-1.5 min-w-max lg:min-w-0">
+        <div className="flex lg:flex-wrap items-center gap-2 min-w-max lg:min-w-0">
           {PRICE_RANGE_OPTIONS.map((option) => {
             const isActive = selectedPrice === option.value;
             return (
@@ -46,10 +45,10 @@ export const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
                 type="button"
                 onClick={() => onSelectPrice(option.value)}
                 aria-pressed={isActive}
-                className={`px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider border transition-colors whitespace-nowrap ${
+                className={`px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider border-2 border-[#080808] transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#06C3DF] border-[#080808] text-[#080808] font-bold'
-                    : 'bg-white border-[#080808]/20 text-[#080808]/85 hover:border-[#080808]'
+                    ? 'bg-[#06C3DF] text-[#080808] shadow-[2px_2px_0px_#080808]'
+                    : 'bg-[#F6F4EE] text-[#080808] hover:bg-white'
                 }`}
               >
                 {option.label}

@@ -20,12 +20,12 @@ const config: Config = {
       fontFamily: {
         display: ['var(--font-anton)', 'Impact', 'sans-serif'],
         sans: ['var(--font-dm-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        'editorial-sm': '0 1px 3px rgba(8, 8, 8, 0.06)',
-        'editorial': '0 6px 20px rgba(8, 8, 8, 0.08)',
-        'editorial-lg': '0 14px 36px rgba(8, 8, 8, 0.14)',
+        'brutal-sm': '2px 2px 0px #080808',
+        'brutal': '4px 4px 0px #080808',
+        'brutal-cyan': '4px 4px 0px #06C3DF',
+        'brutal-orange': '4px 4px 0px #FF4B0A',
       },
     },
   },
