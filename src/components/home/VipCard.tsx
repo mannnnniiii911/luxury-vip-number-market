@@ -12,7 +12,7 @@ interface VipCardProps {
   onBuy: (item: VipNumber) => void;
 }
 
-export const VipCard: React.FC<VipCardProps> = ({
+export const VipCard: React.FC<VipCardProps> = React.memo(({
   item,
   isWishlisted,
   onToggleWishlist,
@@ -117,4 +117,6 @@ export const VipCard: React.FC<VipCardProps> = ({
       </div>
     </article>
   );
-};
+});
+
+VipCard.displayName = 'VipCard';

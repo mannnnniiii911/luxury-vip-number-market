@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { VipNumber } from '@luxury-vip/shared-types';
 
 // Layout
@@ -29,7 +29,9 @@ import { FilterModal } from '@/components/modals/FilterModal';
 import { InfoModal } from '@/components/modals/InfoModal';
 
 // API
-import { fetchNumbers, matchNumerology, prefetchInventory } from '@/lib/api';
+import { fetchNumbers, matchNumerology, prefetchInventory, matchesPatternCategory } from '@/lib/api';
+import { matchesPriceRange } from '@/lib/price-ranges';
+import { maxRepeatCount } from '@/lib/utils';
 import { openConciergeWhatsApp, openBuyNowWhatsApp, openEnquireWhatsApp } from '@/lib/whatsapp';
 import initialCatalogData from '@/data/initial-catalog.json';
 
@@ -47,6 +49,7 @@ export default function HomePage() {
   const [priceFilter, setPriceFilter] = useState('all');
   const [sortFilter, setSortFilter] = useState('default');
 
+  const [allInventory, setAllInventory] = useState<VipNumber[] | null>(null);
   const [items, setItems] = useState<VipNumber[]>(initialCatalogData as VipNumber[]);
   const [totalCount, setTotalCount] = useState(1187);
   const [page, setPage] = useState(1);
@@ -122,21 +125,31 @@ export default function HomePage() {
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
-      prefetchInventory();
+      prefetchInventory().then((inv) => {
+        if (inv && inv.length > 0) {
+          setAllInventory(inv);
+        }
+      });
       if (selectedCategory === 'All' && !searchQuery && priceFilter === 'all' && sortFilter === 'default') {
         return;
       }
     }
+    if (allInventory && allInventory.length > 0) {
+      setPage(1);
+      return;
+    }
     setPage(1);
     loadNumbers(1, false);
-  }, [selectedCategory, searchQuery, priceFilter, sortFilter]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selectedCategory, searchQuery, priceFilter, sortFilter, allInventory]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Load more ────────────────────────────────────────────────────
   const handleLoadMore = useCallback(() => {
     const nextPage = page + 1;
     setPage(nextPage);
-    loadNumbers(nextPage, true);
-  }, [page, loadNumbers]);
+    if (!allInventory || allInventory.length === 0) {
+      loadNumbers(nextPage, true);
+    }
+  }, [page, loadNumbers, allInventory]);
 
   // ── Wishlist persistence ──────────────────────────────────────────
   useEffect(() => {
@@ -297,13 +310,63 @@ export default function HomePage() {
     [showToast]
   );
 
+  // ── Instant client-side filtering & sorting via useMemo ───────────
+  const instantFiltered = useMemo(() => {
+    if (!allInventory || allInventory.length === 0) return null;
+
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = allInventory.filter((item) => {
+      const matchCat = matchesPatternCategory(item, selectedCategory);
+      const matchSearch =
+        !q ||
+        item.number.toLowerCase().includes(q) ||
+        item.rawNumber.includes(q) ||
+        (item.title && item.title.toLowerCase().includes(q)) ||
+        (item.sum !== null && item.sum !== undefined && item.sum.toString() === q) ||
+        (item.root !== null && item.root !== undefined && item.root.toString() === q);
+      const matchPrice = matchesPriceRange(item.price, priceFilter);
+      return matchCat && matchSearch && matchPrice;
+    });
+
+    const sorted = [...filtered];
+    if (sortFilter === 'repeat-first' || sortFilter === 'default') {
+      sorted.sort((a, b) => {
+        const pDiff = (a.price || 0) - (b.price || 0);
+        if (pDiff !== 0) return pDiff;
+        return maxRepeatCount(b.rawNumber) - maxRepeatCount(a.rawNumber);
+      });
+    } else if (sortFilter === 'price-asc' || sortFilter === 'price_asc') {
+      sorted.sort((a, b) => (a.price || 0) - (b.price || 0));
+    } else if (sortFilter === 'price-desc' || sortFilter === 'price_desc') {
+      sorted.sort((a, b) => (b.price || 0) - (a.price || 0));
+    } else if (sortFilter === 'repeating') {
+      sorted.sort((a, b) => maxRepeatCount(b.rawNumber) - maxRepeatCount(a.rawNumber));
+    } else if (sortFilter === 'sum') {
+      sorted.sort((a, b) => (a.sum || 0) - (b.sum || 0));
+    }
+    return sorted;
+  }, [allInventory, selectedCategory, searchQuery, priceFilter, sortFilter]);
+
+  const activeItems = useMemo(() => {
+    if (instantFiltered) {
+      return instantFiltered.slice(0, page * PAGE_SIZE);
+    }
+    return items;
+  }, [instantFiltered, page, items]);
+
+  const activeTotal = instantFiltered ? instantFiltered.length : totalCount;
+
   // ── Determine which items to show (wishlist tab filters) ──────────
   const isWishlistTab = activeTab === 'wishlist' || activeTab === 'account';
-  const displayItems = isWishlistTab
-    ? items.filter((i) => wishlist.has(i.id))
-    : items;
+  const displayItems = useMemo(() => {
+    if (isWishlistTab) {
+      const source = instantFiltered || items;
+      return source.filter((i) => wishlist.has(i.id));
+    }
+    return activeItems;
+  }, [isWishlistTab, instantFiltered, items, activeItems, wishlist]);
 
-  const displayTotal = isWishlistTab ? displayItems.length : totalCount;
+  const displayTotal = isWishlistTab ? displayItems.length : activeTotal;
 
   // ── Render ────────────────────────────────────────────────────────
   return (
@@ -372,8 +435,8 @@ export default function HomePage() {
           {/* Load More */}
           {activeTab !== 'wishlist' && (
             <LoadMoreButton
-              loaded={items.length}
-              total={totalCount}
+              loaded={activeItems.length}
+              total={activeTotal}
               onLoadMore={handleLoadMore}
             />
           )}

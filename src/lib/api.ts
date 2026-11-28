@@ -1,6 +1,6 @@
 import { VipNumber, PaginatedResult, CategorySummary, NumerologyResult } from '@luxury-vip/shared-types';
 import { maxRepeatCount } from './utils';
-import { matchesPriceRange } from './price-ranges';
+import { matchesPriceRange, normalizePrice } from './price-ranges';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 
@@ -10,7 +10,7 @@ let inMemoryInventory: VipNumber[] | null = null;
 let categoryCache: CategorySummary[] | null = null;
 let inventoryFetchPromise: Promise<VipNumber[]> | null = null;
 
-function matchesPatternCategory(item: VipNumber, cat: string): boolean {
+export function matchesPatternCategory(item: VipNumber, cat: string): boolean {
   if (!cat || cat === 'All') return true;
   if (item.categories && item.categories.includes(cat)) return true;
   if (item.badge && item.badge === cat) return true;
@@ -57,9 +57,13 @@ export async function prefetchInventory(): Promise<VipNumber[]> {
     try {
       const res = await fetch('/data/numbers.json', { cache: 'force-cache' });
       if (res.ok) {
-        const data: VipNumber[] = await res.json();
-        inMemoryInventory = data;
-        return data;
+        const rawData: VipNumber[] = await res.json();
+        // Normalize numeric prices once on load
+        inMemoryInventory = rawData.map((item) => ({
+          ...item,
+          price: normalizePrice(item.price) ?? 0,
+        }));
+        return inMemoryInventory;
       }
     } catch (e) {
       console.warn('Background inventory prefetch notice:', e);
@@ -91,24 +95,27 @@ export async function fetchNumbers(params: {
     return apiCache.get(cacheKey)!;
   }
 
-  // Fast fetch with 2500ms abort controller to prevent any 60-second hang
-  try {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 2500) : null;
+  // If full inventory is already in memory, filter/sort/paginate in <2ms with ZERO network requests
+  if (!inMemoryInventory || inMemoryInventory.length === 0) {
+    // Fast fetch with 2500ms abort controller only before inventory is cached
+    try {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 2500) : null;
 
-    const res = await fetch(`${API_BASE}/numbers?${cacheKey}`, {
-      signal: controller ? controller.signal : undefined,
-    });
+      const res = await fetch(`${API_BASE}/numbers?${cacheKey}`, {
+        signal: controller ? controller.signal : undefined,
+      });
 
-    if (timeoutId) clearTimeout(timeoutId);
+      if (timeoutId) clearTimeout(timeoutId);
 
-    if (res.ok) {
-      const json: PaginatedResult<VipNumber> = await res.json();
-      apiCache.set(cacheKey, json);
-      return json;
+      if (res.ok) {
+        const json: PaginatedResult<VipNumber> = await res.json();
+        apiCache.set(cacheKey, json);
+        return json;
+      }
+    } catch {
+      // API aborted or offline; fall back to local memory evaluation
     }
-  } catch {
-    // API aborted or offline; fall back to lightning-fast local memory evaluation
   }
 
   // Client-side instant evaluation fallback
