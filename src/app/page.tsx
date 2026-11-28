@@ -5,7 +5,6 @@ import { VipNumber } from '@luxury-vip/shared-types';
 
 // Layout
 import { BrandHeader } from '@/components/layout/BrandHeader';
-import { BottomNav } from '@/components/layout/BottomNav';
 import { SideDrawer } from '@/components/layout/SideDrawer';
 import { Toast } from '@/components/layout/Toast';
 
@@ -290,7 +289,7 @@ export default function HomePage() {
       {/* App Shell */}
       <div
         id="app-shell"
-        className="relative w-full max-w-[420px] min-h-screen bg-[#F6F4EE] flex flex-col overflow-x-hidden pb-24 transition-all duration-300 desktop-mode"
+        className="relative w-full max-w-[420px] min-h-screen bg-[#F6F4EE] flex flex-col overflow-x-hidden transition-all duration-300 desktop-mode"
       >
         {/* Fixed Header */}
         <BrandHeader onReset={handleReset} onOpenMenu={() => setIsDrawerOpen(true)} />
@@ -356,13 +355,6 @@ export default function HomePage() {
           {/* Footer */}
           <SiteFooter onShowInfo={handleShowInfo} />
         </main>
-
-        {/* Bottom Nav */}
-        <BottomNav
-          activeTab={activeTab}
-          wishlistCount={wishlist.size}
-          onTabChange={handleTabChange}
-        />
       </div>
 
       {/* Side Drawer */}
