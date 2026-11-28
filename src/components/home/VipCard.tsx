@@ -29,17 +29,17 @@ export const VipCard: React.FC<VipCardProps> = ({
   return (
     <article
       data-purpose="vip-card"
-      className="bg-white border-2 border-[#080808] p-4 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#080808] group"
+      className="bg-white border-2 border-[#080808] p-2.5 sm:p-4 flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#080808] group min-w-0"
     >
       {/* Top Row: Category + Offer + Wishlist */}
       <div>
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="bg-[#06C3DF] text-[#080808] border border-[#080808] text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5">
+        <div className="flex items-center justify-between gap-1 mb-2 sm:mb-3">
+          <div className="flex items-center gap-1 flex-wrap min-w-0">
+            <span className="bg-[#06C3DF] text-[#080808] border border-[#080808] text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 truncate max-w-[90px] sm:max-w-none">
               {item.badge || item.title || 'VIP'}
             </span>
             {discountPct > 0 && (
-              <span className="bg-[#FF4B0A] text-white text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5">
+              <span className="bg-[#FF4B0A] text-white text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider px-1.5 sm:px-2 py-0.5">
                 {discountPct}% OFF
               </span>
             )}
@@ -71,45 +71,45 @@ export const VipCard: React.FC<VipCardProps> = ({
         </div>
 
         {/* Large Readable Mobile Number */}
-        <div className="py-2 border-y border-[#080808]/15">
-          <p className="font-display text-[26px] sm:text-[28px] leading-none tracking-wide text-[#080808] tabular-nums">
+        <div className="py-1.5 sm:py-2 border-y border-[#080808]/15">
+          <p className="font-display text-[19px] sm:text-[26px] lg:text-[28px] leading-tight tracking-tight sm:tracking-wide text-[#080808] tabular-nums break-words">
             {item.number}
           </p>
         </div>
 
-        {/* Availability + Sum */}
-        <div className="mt-2.5 flex items-center justify-between text-[11px] font-bold text-[#080808]/70">
-          <span className="inline-flex items-center gap-1.5 uppercase tracking-wider text-[#080808]">
-            <span className="w-2 h-2 bg-[#06C3DF] border border-[#080808] inline-block" />
+        {/* Availability + Instant UPC */}
+        <div className="mt-2 flex items-center justify-between text-[9px] sm:text-[11px] font-bold text-[#080808]/70">
+          <span className="inline-flex items-center gap-1 uppercase tracking-wider text-[#080808]">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#06C3DF] border border-[#080808] inline-block" />
             AVAILABLE
           </span>
-          <span className="uppercase tracking-wider text-[#080808]/60">
+          <span className="hidden sm:inline uppercase tracking-wider text-[#080808]/60">
             INSTANT UPC
           </span>
         </div>
       </div>
 
       {/* Bottom: Pricing + CTAs */}
-      <div className="mt-4 pt-3 border-t-2 border-[#080808]">
-        <div className="flex items-baseline gap-2 mb-3">
-          <span className="font-display text-2xl text-[#080808] leading-none">
+      <div className="mt-3 pt-2.5 sm:pt-3 border-t-2 border-[#080808]">
+        <div className="flex items-baseline gap-1.5 sm:gap-2 mb-2.5 sm:mb-3 flex-wrap">
+          <span className="font-display text-xl sm:text-2xl text-[#080808] leading-none">
             {formatINR(item.price)}
           </span>
-          <span className="text-xs font-bold text-[#080808]/45 line-through">
+          <span className="text-[10px] sm:text-xs font-bold text-[#080808]/45 line-through">
             {formatINR(originalPrice)}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
           <button
             onClick={() => onEnquire(item)}
-            className="py-2 px-2 bg-[#F6F4EE] border-2 border-[#080808] text-[#080808] text-xs font-extrabold uppercase tracking-wider hover:bg-[#06C3DF] transition-colors text-center"
+            className="py-1.5 sm:py-2 px-1 sm:px-2 bg-[#F6F4EE] border-2 border-[#080808] text-[#080808] text-[10px] sm:text-xs font-extrabold uppercase tracking-wider hover:bg-[#06C3DF] transition-colors text-center"
           >
             Enquire
           </button>
           <button
             onClick={() => onBuy(item)}
-            className="py-2 px-2 bg-[#FF4B0A] border-2 border-[#080808] text-white text-xs font-extrabold uppercase tracking-wider hover:bg-[#080808] transition-colors text-center"
+            className="py-1.5 sm:py-2 px-1 sm:px-2 bg-[#FF4B0A] border-2 border-[#080808] text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider hover:bg-[#080808] transition-colors text-center"
           >
             Buy Now
           </button>

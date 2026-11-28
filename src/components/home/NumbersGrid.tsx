@@ -28,7 +28,7 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
   loading,
 }) => {
   return (
-    <section className="px-4 lg:px-8 py-6">
+    <section className="px-3 sm:px-4 lg:px-8 py-6">
       {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
         <div>
@@ -54,7 +54,7 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
       {loading && items.length === 0 ? (
         <div
           id="numbers-grid"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"
         >
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
@@ -85,7 +85,7 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
       ) : (
         <div
           id="numbers-grid"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"
         >
           {items.map((item) => (
             <VipCard
