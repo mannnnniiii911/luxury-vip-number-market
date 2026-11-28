@@ -13,7 +13,7 @@ interface NumbersGridProps {
   onEnquire: (item: VipNumber) => void;
   onBuy: (item: VipNumber) => void;
   onReset: () => void;
-  loading?: boolean;
+  loading: boolean;
 }
 
 export const NumbersGrid: React.FC<NumbersGridProps> = ({
@@ -25,80 +25,67 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
   onEnquire,
   onBuy,
   onReset,
-  loading = false,
+  loading,
 }) => {
-  const headingText =
-    category === 'All'
-      ? 'Complete VIP Collection'
-      : category.endsWith('Numbers') || category.endsWith('Series')
-      ? `${category} Collection`
-      : `${category} Numbers`;
-
   return (
-    <main className="px-5 py-2 space-y-3.5">
-      <div className="flex items-center justify-between">
+    <section className="px-4 lg:px-8 py-6">
+      {/* Section Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 id="catalog-heading" className="font-luxury-title text-[16px] font-bold text-[#1D1812]">
-              {headingText}
-            </h3>
-            <span
-              id="total-count-badge"
-              className="px-2 py-0.5 rounded-full bg-[#EADDC2] text-[#554737] text-[10px] font-bold"
-            >
-              {totalCount}
-            </span>
-          </div>
-          <p className="text-[10px] text-[#8C7D6B]">Certified high-status mobile numbers</p>
+          <h2 className="font-display text-3xl sm:text-4xl text-[#080808] uppercase leading-none">
+            {category === 'All' ? 'VIP NUMBER CATALOG' : `${category} COLLECTION`}
+          </h2>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#080808]/65 mt-1">
+            Showing {items.length} of {totalCount} verified numbers
+          </p>
         </div>
-        <span onClick={onReset} className="text-[11px] font-bold text-[#B87910] hover:underline cursor-pointer">
-          View All ({totalCount}) &gt;
-        </span>
+
+        {category !== 'All' && (
+          <button
+            onClick={onReset}
+            className="px-3 py-1.5 bg-white border-2 border-[#080808] text-xs font-extrabold uppercase tracking-wider text-[#080808] hover:bg-[#FF4B0A] hover:text-white transition-colors"
+          >
+            Reset Filter ✕
+          </button>
+        )}
       </div>
 
-      {/* Skeleton Loading State when items are being fetched */}
+      {/* Loading Skeletons */}
       {loading && items.length === 0 ? (
-        <div id="numbers-grid-skeleton" className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {Array.from({ length: 8 }).map((_, i) => (
+        <div
+          id="numbers-grid"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        >
+          {Array.from({ length: 8 }).map((_, idx) => (
             <div
-              key={`skel-${i}`}
-              className="rounded-2xl p-3.5 bg-gradient-to-br from-[#FAF7F0] to-[#F1E8D7] border border-[#E8DFC9] animate-pulse flex flex-col justify-between h-[178px]"
+              key={idx}
+              className="bg-white border-2 border-[#080808] p-4 h-48 animate-pulse flex flex-col justify-between"
             >
-              <div className="flex justify-between items-start">
-                <div className="w-16 h-4 bg-[#E4D7C2] rounded-full" />
-                <div className="w-6 h-6 bg-[#E4D7C2] rounded-full" />
-              </div>
-              <div className="space-y-2 my-auto">
-                <div className="w-28 h-5 bg-[#DFD0BA] rounded-md" />
-                <div className="w-16 h-3 bg-[#E9DCB6] rounded" />
-              </div>
-              <div className="pt-2 border-t border-[#E8DFC9] flex justify-between items-center gap-2">
-                <div className="w-14 h-4 bg-[#E4D7C2] rounded" />
-                <div className="w-16 h-6 bg-[#B87910]/25 rounded-lg" />
-              </div>
+              <div className="h-4 w-20 bg-[#080808]/10" />
+              <div className="h-8 w-3/4 bg-[#080808]/15" />
+              <div className="h-9 w-full bg-[#080808]/10" />
             </div>
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div id="empty-state" className="text-center py-12 px-4 bg-[#FCFAF6] rounded-2xl border border-[#EADBBD]">
-          <span className="text-3xl block mb-2">🔍</span>
-          <h4 className="font-luxury-title text-base font-bold text-[#2A231C]">No Matching VIP Numbers</h4>
-          <p className="text-xs text-[#8C7D6B] max-w-xs mx-auto mt-1 mb-4">
-            We couldn&apos;t find an exact match for your query. Try searching another pattern or reset your filters.
+        <div className="bg-white border-2 border-[#080808] p-10 text-center shadow-[4px_4px_0px_#080808]">
+          <p className="font-display text-3xl text-[#080808] uppercase">
+            NO NUMBERS FOUND
+          </p>
+          <p className="text-sm font-medium text-[#080808]/70 mt-1 mb-4">
+            Try clearing your search or selecting another category.
           </p>
           <button
             onClick={onReset}
-            className="px-4 py-2 rounded-xl bg-[#B87910] hover:bg-[#A3690B] text-white text-xs font-bold transition shadow-sm"
+            className="px-5 py-2.5 bg-[#06C3DF] border-2 border-[#080808] text-[#080808] text-xs font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#080808]"
           >
-            Reset Filters
+            Show All Numbers
           </button>
         </div>
       ) : (
         <div
           id="numbers-grid"
-          className={`grid grid-cols-2 lg:grid-cols-4 gap-3.5 transition-opacity duration-200 ${
-            loading ? 'opacity-70' : 'opacity-100'
-          }`}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           {items.map((item) => (
             <VipCard
@@ -112,6 +99,6 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
           ))}
         </div>
       )}
-    </main>
+    </section>
   );
 };

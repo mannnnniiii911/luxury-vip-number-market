@@ -8,8 +8,25 @@ interface FilterModalProps {
   category: string;
   priceFilter: string;
   sortFilter: string;
-  onApply: (category: string, priceFilter: string, sortFilter: string) => void;
+  onApply: (cat: string, price: string, sort: string) => void;
 }
+
+const CATEGORIES = ['All', '00001', '88888', '22222', '786', '99999', 'Mirror', 'Tetra', 'XYXYXY'];
+
+const PRICE_RANGES = [
+  { label: 'All Prices', value: 'all' },
+  { label: 'Under ₹5,000', value: 'under-5000' },
+  { label: '₹5,000 – ₹15,000', value: '5000-15000' },
+  { label: '₹15,000 – ₹30,000', value: '15000-30000' },
+  { label: 'Above ₹30,000', value: 'above-30000' },
+];
+
+const SORT_OPTIONS = [
+  { label: 'Default (Price: Low to High)', value: 'default' },
+  { label: 'Price: Low to High', value: 'price_asc' },
+  { label: 'Price: High to Low', value: 'price_desc' },
+  { label: 'Repeating Digits', value: 'repeating' },
+];
 
 export const FilterModal: React.FC<FilterModalProps> = ({
   isOpen,
@@ -19,93 +36,114 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   sortFilter,
   onApply,
 }) => {
-  const [selectedCat, setSelectedCat] = useState(category);
-  const [selectedPrice, setSelectedPrice] = useState(priceFilter);
-  const [selectedSort, setSelectedSort] = useState(sortFilter);
+  const [localCat, setLocalCat] = useState(category);
+  const [localPrice, setLocalPrice] = useState(priceFilter);
+  const [localSort, setLocalSort] = useState(sortFilter);
 
   useEffect(() => {
-    setSelectedCat(category);
-    setSelectedPrice(priceFilter);
-    setSelectedSort(sortFilter);
+    setLocalCat(category);
+    setLocalPrice(priceFilter);
+    setLocalSort(sortFilter);
   }, [category, priceFilter, sortFilter, isOpen]);
 
   if (!isOpen) return null;
 
-  const handleApply = () => {
-    onApply(selectedCat, selectedPrice, selectedSort);
-    onClose();
-  };
-
   return (
-    <div id="filter-modal" className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="modal-backdrop absolute inset-0" onClick={onClose} />
-      <div className="relative bg-[#FCFAF6] rounded-2xl max-w-sm w-full p-5 border border-[#E7D6B0] shadow-modal z-10">
-        <div className="flex items-center justify-between pb-3 border-b border-[#EADDC2]">
-          <h3 className="font-luxury-title font-bold text-lg text-[#231C14]">Filter VIP Numbers</h3>
+    <div className="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-[#F6F4EE] border-2 border-[#080808] w-full max-w-md shadow-[6px_6px_0px_#080808] overflow-hidden">
+        <div className="bg-[#06C3DF] border-b-2 border-[#080808] px-5 py-3.5 flex items-center justify-between">
+          <h3 className="font-display text-2xl text-[#080808] uppercase">
+            FILTER & SORT
+          </h3>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg bg-[#EFE8DA] flex items-center justify-center text-[#4A4033] hover:bg-[#E2D8C5]"
+            className="w-8 h-8 bg-white border-2 border-[#080808] text-[#080808] font-extrabold flex items-center justify-center hover:bg-[#FF4B0A] hover:text-white transition-colors"
           >
             ✕
           </button>
         </div>
-        <div className="py-4 space-y-3.5 text-xs text-[#3E3429]">
+
+        <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
           <div>
-            <label className="font-bold block mb-1.5">Category Filter</label>
-            <select
-              id="modal-category-select"
-              value={selectedCat}
-              onChange={(e) => setSelectedCat(e.target.value)}
-              className="w-full bg-white border border-[#D9CCB4] rounded-xl p-2 font-semibold outline-none"
-            >
-              <option value="All">All Categories</option>
-              <option value="AB AB">AB AB</option>
-              <option value="AA BB">AA BB</option>
-              <option value="AB BA">AB BA</option>
-              <option value="AABB">AABB</option>
-              <option value="ABAB">ABAB</option>
-              <option value="AAA">AAA</option>
-              <option value="AAAAA">AAAAA</option>
-              <option value="786 Series">786 Series</option>
-              <option value="VIP Numbers">VIP Numbers</option>
-              <option value="Repeating Numbers">Repeating Numbers</option>
-              <option value="Fancy Numbers">Fancy Numbers</option>
-            </select>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#080808] mb-2">
+              Category
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setLocalCat(c)}
+                  className={`px-3 py-1.5 text-xs font-extrabold uppercase border-2 border-[#080808] ${
+                    localCat === c
+                      ? 'bg-[#080808] text-[#06C3DF]'
+                      : 'bg-white text-[#080808] hover:bg-[#06C3DF]'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
           </div>
+
           <div>
-            <label className="font-bold block mb-1.5">Price Range</label>
-            <select
-              id="modal-price-select"
-              value={selectedPrice}
-              onChange={(e) => setSelectedPrice(e.target.value)}
-              className="w-full bg-white border border-[#D9CCB4] rounded-xl p-2 font-semibold outline-none"
-            >
-              <option value="all">Any Price</option>
-              <option value="under10k">Budget: Under ₹10,000</option>
-              <option value="10kto50k">Mid-Tier: ₹10,000 - ₹50,000</option>
-              <option value="50kto200k">Premium: ₹50,000 - ₹2,00,000</option>
-              <option value="above200k">Ultra Luxury: Above ₹2,00,000</option>
-            </select>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#080808] mb-2">
+              Price Range
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {PRICE_RANGES.map((p) => (
+                <button
+                  key={p.value}
+                  onClick={() => setLocalPrice(p.value)}
+                  className={`px-3 py-2 text-xs font-extrabold uppercase border-2 border-[#080808] text-left ${
+                    localPrice === p.value
+                      ? 'bg-[#FF4B0A] text-white'
+                      : 'bg-white text-[#080808] hover:bg-[#06C3DF]'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
+
           <div>
-            <label className="font-bold block mb-1.5">Sort By</label>
-            <select
-              id="modal-sort-select"
-              value={selectedSort}
-              onChange={(e) => setSelectedSort(e.target.value)}
-              className="w-full bg-white border border-[#D9CCB4] rounded-xl p-2 font-semibold outline-none"
-            >
-              <option value="default">Featured (Repeat First, Price Low→High)</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="sum">Sum Total Ascending</option>
-            </select>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#080808] mb-2">
+              Sort By
+            </p>
+            <div className="space-y-2">
+              {SORT_OPTIONS.map((s) => (
+                <button
+                  key={s.value}
+                  onClick={() => setLocalSort(s.value)}
+                  className={`w-full px-3 py-2 text-xs font-extrabold uppercase border-2 border-[#080808] text-left ${
+                    localSort === s.value
+                      ? 'bg-[#080808] text-[#06C3DF]'
+                      : 'bg-white text-[#080808] hover:bg-[#06C3DF]'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-        <div className="pt-2 flex gap-2">
+
+        <div className="p-4 bg-white border-t-2 border-[#080808] flex gap-3">
           <button
-            onClick={handleApply}
-            className="w-full py-2.5 rounded-xl bg-[#B87910] text-white font-bold text-xs shadow-xs hover:bg-[#9E670D] transition"
+            onClick={() => {
+              onApply('All', 'all', 'default');
+              onClose();
+            }}
+            className="flex-1 py-2.5 bg-[#F6F4EE] border-2 border-[#080808] text-xs font-extrabold uppercase tracking-wider text-[#080808]"
+          >
+            Reset
+          </button>
+          <button
+            onClick={() => {
+              onApply(localCat, localPrice, localSort);
+              onClose();
+            }}
+            className="flex-1 py-2.5 bg-[#FF4B0A] border-2 border-[#080808] text-xs font-extrabold uppercase tracking-wider text-white shadow-[2px_2px_0px_#080808]"
           >
             Apply Filters
           </button>

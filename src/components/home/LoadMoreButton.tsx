@@ -13,20 +13,16 @@ export const LoadMoreButton: React.FC<LoadMoreButtonProps> = ({
   total,
   onLoadMore,
 }) => {
-  const remaining = Math.max(0, total - loaded);
-  if (remaining <= 0) return null;
+  if (loaded >= total) return null;
 
   return (
-    <div id="load-more-btn" className="px-5 py-4 text-center space-y-1.5">
+    <div id="load-more-btn" className="px-4 lg:px-8 py-4 flex justify-center">
       <button
         onClick={onLoadMore}
-        className="px-6 py-2.5 rounded-xl bg-[#B87910] hover:bg-[#A3690B] text-white text-[12px] font-bold shadow-sm active:scale-95 transition"
+        className="px-8 py-3 bg-[#06C3DF] border-2 border-[#080808] text-[#080808] font-display text-lg uppercase tracking-wider shadow-[4px_4px_0px_#080808] hover:bg-[#FF4B0A] hover:text-white transition-colors"
       >
-        Load More ({remaining} remaining)
+        LOAD MORE NUMBERS ({loaded} / {total})
       </button>
-      <p className="text-[10px] text-[#9A8E80]">
-        {loaded} of {total} numbers shown
-      </p>
     </div>
   );
 };

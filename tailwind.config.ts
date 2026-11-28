@@ -10,28 +10,23 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          bg: '#F6F3EC',
-          card: '#FCFAF6',
-          gold: '#BF8E2E',
-          goldLight: '#FBF3DD',
-          goldBorder: '#E6D3A3',
-          dark: '#1D1812',
-          muted: '#736B63',
-          badgeBg: '#F3EDE2',
-          actionGold: '#B87910'
-        }
+          cyan: '#06C3DF',
+          orange: '#FF4B0A',
+          black: '#080808',
+          offwhite: '#F6F4EE',
+          white: '#FFFFFF',
+        },
       },
       fontFamily: {
-        serif: ['var(--font-playfair)', 'Georgia', 'serif'],
-        cinzel: ['var(--font-cinzel)', 'serif'],
-        sans: ['var(--font-jakarta)', 'sans-serif'],
+        display: ['var(--font-anton)', 'Impact', 'sans-serif'],
+        sans: ['var(--font-dm-sans)', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        'card-soft': '0 4px 18px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02)',
-        'nav-bar': '0 -4px 20px rgba(0, 0, 0, 0.04)',
-        'gold-glow': '0 4px 16px rgba(184, 121, 16, 0.18)',
-        'modal': '0 20px 40px rgba(29, 24, 18, 0.2)'
-      }
+        'brutal-sm': '2px 2px 0px #080808',
+        'brutal': '4px 4px 0px #080808',
+        'brutal-cyan': '4px 4px 0px #06C3DF',
+        'brutal-orange': '4px 4px 0px #FF4B0A',
+      },
     },
   },
   plugins: [

@@ -2,51 +2,47 @@
 
 import React from 'react';
 
-const CATEGORIES = [
-  'All',
-  'AB AB',
-  'AA BB',
-  'AB BA',
-  'AABB',
-  'ABAB',
-  'AAA',
-  'AAAAA',
-  '786 Series',
-  'VIP Numbers',
-  'Repeating Numbers',
-  'Fancy Numbers',
-];
-
 interface CategoryPillsProps {
   selectedCategory: string;
   onSelectCategory: (cat: string) => void;
 }
+
+const CATEGORIES = [
+  { label: 'All Numbers', value: 'All' },
+  { label: '00001 Series', value: '00001' },
+  { label: '88888 Repeats', value: '88888' },
+  { label: '22222 Patterns', value: '22222' },
+  { label: '786 Special', value: '786' },
+  { label: '99999 Royal', value: '99999' },
+  { label: 'Mirror / Fancy', value: 'Mirror' },
+  { label: 'Tetra / Penta', value: 'Tetra' },
+  { label: 'XYXYXY', value: 'XYXYXY' },
+];
 
 export const CategoryPills: React.FC<CategoryPillsProps> = ({
   selectedCategory,
   onSelectCategory,
 }) => {
   return (
-    <nav className="w-full px-5 py-2 overflow-x-auto no-scrollbar" data-purpose="category-navigation">
-      <div id="filter-pills" className="flex items-center gap-2 whitespace-nowrap min-w-max">
+    <nav
+      className="bg-[#F6F4EE] border-b-2 border-[#080808] px-4 lg:px-8 py-3 overflow-x-auto no-scrollbar"
+      data-purpose="category-navigation"
+      aria-label="Number Categories"
+    >
+      <div className="flex items-center gap-2 min-w-max">
         {CATEGORIES.map((cat) => {
-          const isSelected = selectedCategory === cat;
+          const isActive = selectedCategory === cat.value;
           return (
             <button
-              key={cat}
-              onClick={() => onSelectCategory(cat)}
-              className={`filter-pill px-3.5 py-2 rounded-xl text-[11px] font-extrabold tracking-wider uppercase flex items-center gap-1.5 transition ${
-                isSelected
-                  ? 'border border-[#DDB858] bg-[#F8F1DE] text-[#A66E13] shadow-sm'
-                  : 'bg-[#EDE5D5] text-[#4A4033] hover:bg-[#E4D9C5] shadow-xs'
+              key={cat.value}
+              onClick={() => onSelectCategory(cat.value)}
+              className={`filter-pill px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider border-2 border-[#080808] transition-all whitespace-nowrap ${
+                isActive
+                  ? 'bg-[#080808] text-[#06C3DF] shadow-[2px_2px_0px_#FF4B0A]'
+                  : 'bg-white text-[#080808] hover:bg-[#06C3DF]'
               }`}
             >
-              {cat === 'All' && (
-                <svg className="w-3.5 h-3.5 fill-[#B3791B]" viewBox="0 0 24 24">
-                  <path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V17H19V19Z" />
-                </svg>
-              )}
-              <span className="leading-tight">{cat}</span>
+              {cat.label}
             </button>
           );
         })}

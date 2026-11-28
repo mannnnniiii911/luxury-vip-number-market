@@ -290,7 +290,7 @@ export default function HomePage() {
       {/* App Shell */}
       <div
         id="app-shell"
-        className="relative w-full max-w-[420px] min-h-screen bg-[#F6F3EC] flex flex-col overflow-x-hidden pb-28 shadow-2xl transition-all duration-300 desktop-mode"
+        className="relative w-full max-w-[420px] min-h-screen bg-[#F6F4EE] flex flex-col overflow-x-hidden pb-24 transition-all duration-300 desktop-mode"
       >
         {/* Fixed Header */}
         <BrandHeader onReset={handleReset} onOpenMenu={() => setIsDrawerOpen(true)} />

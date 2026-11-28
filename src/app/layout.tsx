@@ -1,31 +1,25 @@
 import type { Metadata } from 'next';
-import { Playfair_Display, Cinzel, Plus_Jakarta_Sans } from 'next/font/google';
+import { Anton, DM_Sans } from 'next/font/google';
 import './globals.css';
 
-const playfair = Playfair_Display({
+const anton = Anton({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-playfair',
+  weight: ['400'],
+  variable: '--font-anton',
   display: 'swap',
 });
 
-const cinzel = Cinzel({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-cinzel',
-  display: 'swap',
-});
-
-const jakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-jakarta',
+  variable: '--font-dm-sans',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'VIP Number Shop - Exclusive Mobile Numbers',
-  description: "India's premier marketplace for rare, auspicious & royal VIP mobile numbers. Instant transfer with 100% legal ownership.",
+  title: 'VIP Number Shop — Exclusive VIP Mobile Numbers',
+  description:
+    'Find exclusive VIP mobile numbers that make you stand out. Instant transfer, 100% legal ownership, and direct WhatsApp concierge.',
 };
 
 export default function RootLayout({
@@ -34,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${cinzel.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen flex flex-col items-center bg-[#EDE9E1] transition-all duration-300">
+    <html lang="en" className={`${anton.variable} ${dmSans.variable}`}>
+      <body className="min-h-screen flex flex-col items-center bg-[#F6F4EE] text-[#080808] font-sans antialiased selection:bg-[#06C3DF] selection:text-[#080808]">
         {children}
       </body>
     </html>
