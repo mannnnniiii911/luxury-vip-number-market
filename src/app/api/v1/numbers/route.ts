@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { matchesPriceRange } from '@/lib/price-ranges';
 import { getMergedInventory } from '@/lib/server-store';
 import { matchesSmartSearch } from '@/lib/smart-search';
+import { matchesPatternCategory } from '@/lib/patterns';
 import { SearchMatchMode } from '@/types/marketplace';
 
 function maxRepeatCount(raw: string): number {
@@ -12,33 +13,6 @@ function maxRepeatCount(raw: string): number {
   }
   const vals = Object.values(freq);
   return vals.length > 0 ? Math.max(...vals) : 0;
-}
-
-function matchesPatternCategory(item: { categories?: string[]; badge?: string; rawNumber: string; number: string }, cat: string): boolean {
-  if (!cat || cat === 'All') return true;
-  if (item.categories && item.categories.includes(cat)) return true;
-  if (item.badge && item.badge === cat) return true;
-
-  const num = (item.rawNumber || item.number || '').replace(/\s+/g, '');
-  if (!num) return false;
-
-  if (cat === '00001') return num.endsWith('00001');
-  if (cat === '88888') return (num.match(/8/g) || []).length >= 5;
-  if (cat === '22222') return num.includes('22222') || num.includes('2222');
-  if (cat === '786') return num.includes('786');
-  if (cat === '99999') return num.includes('99999') || num.includes('9999');
-  if (cat === 'Mirror') {
-    const tail = num.slice(-6);
-    const rev = tail.split('').reverse().join('');
-    return tail === rev || num.slice(-4) === num.slice(-8, -4).split('').reverse().join('');
-  }
-  if (cat === 'Tetra') return /(\d)\1{3}/.test(num);
-  if (cat === 'XYXYXY') return /(\d)(\d)\1\2\1\2/.test(num) || /(\d{2})\1\1/.test(num);
-  if (cat === 'Repeating') return /(\d)\1{4,}/.test(num) || maxRepeatCount(num) >= 5;
-  if (cat === 'Double') return /(\d)\1(\d)\2(\d)\3/.test(num);
-  if (cat === 'Sequential') return /(?:0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)/.test(num);
-
-  return false;
 }
 
 export async function GET(req: NextRequest) {

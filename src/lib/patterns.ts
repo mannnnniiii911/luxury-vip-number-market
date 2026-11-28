@@ -91,3 +91,69 @@ export function analyzeNumberPattern(rawNumber: string): PatternAnalysis {
     endingDigits: digits.slice(-4),
   };
 }
+
+export interface CategoryMatchableItem {
+  categories?: string[];
+  badge?: string;
+  rawNumber?: string;
+  number: string;
+}
+
+/**
+ * Unified category/pattern matcher used identically on client and server.
+ */
+export function matchesPatternCategory(item: CategoryMatchableItem, cat: string): boolean {
+  if (!cat || cat === 'All') return true;
+  if (item.categories && item.categories.includes(cat)) return true;
+  if (item.badge && item.badge === cat) return true;
+
+  const num = extractDigits(item.rawNumber || item.number);
+  if (!num) return false;
+
+  switch (cat) {
+    case '00001':
+      return num.endsWith('00001');
+    case '88888':
+      return (num.match(/8/g) || []).length >= 5 || num.includes('8888');
+    case '22222':
+      return num.includes('22222') || num.includes('2222');
+    case '786':
+    case '786 Series':
+      return num.includes('786');
+    case '99999':
+      return num.includes('99999') || num.includes('9999');
+    case 'Mirror':
+      return analyzeNumberPattern(num).isMirror;
+    case 'Tetra':
+      return /(\d)\1{3}/.test(num);
+    case 'XYXYXY':
+      return /(\d)(\d)\1\2\1\2/.test(num) || /(\d{2})\1\1/.test(num);
+    case 'Repeating':
+      return /(\d)\1{4,}/.test(num) || analyzeNumberPattern(num).maxRepeatCount >= 5;
+    case 'Repeating Numbers':
+      return /(.)\1/.test(num);
+    case 'Double':
+      return /(\d)\1(\d)\2(\d)\3/.test(num);
+    case 'Sequential':
+      return analyzeNumberPattern(num).isSequential;
+    case 'AB AB':
+    case 'ABAB':
+      return /(..).*\1/.test(num.slice(-4)) || /(.)(.)\1\2/.test(num);
+    case 'AA BB':
+    case 'AABB':
+      return /(.)\1(.)\2/.test(num);
+    case 'AB BA':
+      return /(.)(.)\2\1/.test(num);
+    case 'AAA':
+      return /(.)\1\1/.test(num);
+    case 'AAAAA':
+      return /(.)\1\1\1\1/.test(num);
+    case 'VIP Numbers':
+    case 'VIP NUMBER':
+      return item.badge === 'VIP NUMBER' || Boolean(item.categories?.includes('VIP NUMBER'));
+    case 'Fancy Numbers':
+      return /(.)\1{2,}/.test(num) || /(..).*\1/.test(num) || num.includes('786');
+    default:
+      return false;
+  }
+}

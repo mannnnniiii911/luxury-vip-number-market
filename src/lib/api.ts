@@ -1,6 +1,9 @@
 import { VipNumber, PaginatedResult, CategorySummary, NumerologyResult } from '@luxury-vip/shared-types';
 import { maxRepeatCount } from './utils';
 import { matchesPriceRange, normalizePrice } from './price-ranges';
+import { matchesPatternCategory } from './patterns';
+
+export { matchesPatternCategory };
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 
@@ -9,42 +12,6 @@ const apiCache = new Map<string, PaginatedResult<VipNumber>>();
 let inMemoryInventory: VipNumber[] | null = null;
 let categoryCache: CategorySummary[] | null = null;
 let inventoryFetchPromise: Promise<VipNumber[]> | null = null;
-
-export function matchesPatternCategory(item: VipNumber, cat: string): boolean {
-  if (!cat || cat === 'All') return true;
-  if (item.categories && item.categories.includes(cat)) return true;
-  if (item.badge && item.badge === cat) return true;
-
-  const num = item.rawNumber || item.number.replace(/\D/g, '');
-  if (cat === 'AB AB' || cat === 'ABAB') {
-    return /(..).*\1/.test(num.slice(-4)) || /(.)(.)\1\2/.test(num);
-  }
-  if (cat === 'AA BB' || cat === 'AABB') {
-    return /(.)\1(.)\2/.test(num);
-  }
-  if (cat === 'AB BA') {
-    return /(.)(.)\2\1/.test(num);
-  }
-  if (cat === 'AAA') {
-    return /(.)\1\1/.test(num);
-  }
-  if (cat === 'AAAAA') {
-    return /(.)\1\1\1\1/.test(num);
-  }
-  if (cat === '786 Series' || cat === '786') {
-    return num.includes('786');
-  }
-  if (cat === 'VIP Numbers' || cat === 'VIP NUMBER') {
-    return item.badge === 'VIP NUMBER' || (item.categories && item.categories.includes('VIP NUMBER'));
-  }
-  if (cat === 'Repeating Numbers') {
-    return /(.)\1/.test(num);
-  }
-  if (cat === 'Fancy Numbers') {
-    return /(.)\1{2,}/.test(num) || /(..).*\1/.test(num) || num.includes('786');
-  }
-  return false;
-}
 
 /**
  * Pre-warm the local inventory in memory in the background
