@@ -10,6 +10,7 @@ import { Toast } from '@/components/layout/Toast';
 
 // Home sections
 import { HeroBanner } from '@/components/home/HeroBanner';
+import { PriceRangeFilter } from '@/components/home/PriceRangeFilter';
 import { CategoryPills } from '@/components/home/CategoryPills';
 import { NumerologyFinder } from '@/components/home/NumerologyFinder';
 import { NumbersGrid } from '@/components/home/NumbersGrid';
@@ -107,6 +108,16 @@ export default function HomePage() {
     [selectedCategory, searchQuery, priceFilter, sortFilter, showToast]
   );
 
+  // ── Hydrate price filter from URL on mount ───────────────────────
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlPrice = new URLSearchParams(window.location.search).get('price');
+      if (urlPrice && urlPrice !== 'all') {
+        setPriceFilter(urlPrice);
+      }
+    }
+  }, []);
+
   // ── Initial load & filter changes ─────────────────────────────────
   useEffect(() => {
     if (isFirstRender.current) {
@@ -184,6 +195,11 @@ export default function HomePage() {
     setMatchCount(null);
     setTargetSum('');
     setPage(1);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('price');
+      window.history.replaceState({}, '', url.toString());
+    }
   }, []);
 
   // ── Category select ───────────────────────────────────────────────
@@ -263,6 +279,12 @@ export default function HomePage() {
       setPriceFilter(price);
       setSortFilter(sort);
       setPage(1);
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        if (price === 'all') url.searchParams.delete('price');
+        else url.searchParams.set('price', price);
+        window.history.replaceState({}, '', url.toString());
+      }
     },
     []
   );
@@ -301,6 +323,21 @@ export default function HomePage() {
             searchQuery={searchQuery}
             onSearch={setSearchQuery}
             onOpenFilter={() => setFilterOpen(true)}
+          />
+
+          {/* Price Range Filter */}
+          <PriceRangeFilter
+            selectedPrice={priceFilter}
+            onSelectPrice={(range) => {
+              setPriceFilter(range);
+              setPage(1);
+              if (typeof window !== 'undefined') {
+                const url = new URL(window.location.href);
+                if (range === 'all') url.searchParams.delete('price');
+                else url.searchParams.set('price', range);
+                window.history.replaceState({}, '', url.toString());
+              }
+            }}
           />
 
           {/* Category Pills */}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { PRICE_RANGE_OPTIONS } from '@/lib/price-ranges';
 
 interface FilterModalProps {
   isOpen: boolean;
@@ -13,13 +14,7 @@ interface FilterModalProps {
 
 const CATEGORIES = ['All', '00001', '88888', '22222', '786', '99999', 'Mirror', 'Tetra', 'XYXYXY'];
 
-const PRICE_RANGES = [
-  { label: 'All Prices', value: 'all' },
-  { label: 'Under ₹5,000', value: 'under-5000' },
-  { label: '₹5,000 – ₹15,000', value: '5000-15000' },
-  { label: '₹15,000 – ₹30,000', value: '15000-30000' },
-  { label: 'Above ₹30,000', value: 'above-30000' },
-];
+const PRICE_RANGES = PRICE_RANGE_OPTIONS.map(({ label, value }) => ({ label, value }));
 
 const SORT_OPTIONS = [
   { label: 'Default (Price: Low to High)', value: 'default' },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import numbersData from '../../../../../public/data/numbers.json';
 import { VipNumber } from '@luxury-vip/shared-types';
+import { matchesPriceRange } from '@/lib/price-ranges';
 
 const inventory: VipNumber[] = numbersData as VipNumber[];
 
@@ -69,11 +70,7 @@ export async function GET(req: NextRequest) {
       (item.sum !== null && item.sum !== undefined && item.sum.toString() === search) ||
       (item.root !== null && item.root !== undefined && item.root.toString() === search);
 
-    let matchesPrice = true;
-    if (price === 'under10k') matchesPrice = item.price < 10000;
-    else if (price === '10kto50k') matchesPrice = item.price >= 10000 && item.price <= 50000;
-    else if (price === '50kto200k') matchesPrice = item.price > 50000 && item.price <= 200000;
-    else if (price === 'above200k') matchesPrice = item.price > 200000;
+    const matchesPrice = matchesPriceRange(item.price, price);
 
     return matchesCategory && matchesSearch && matchesPrice;
   });

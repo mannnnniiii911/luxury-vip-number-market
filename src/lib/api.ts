@@ -1,5 +1,6 @@
 import { VipNumber, PaginatedResult, CategorySummary, NumerologyResult } from '@luxury-vip/shared-types';
 import { maxRepeatCount } from './utils';
+import { matchesPriceRange } from './price-ranges';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 
@@ -136,11 +137,7 @@ export async function fetchNumbers(params: {
         (item.sum !== null && item.sum !== undefined && item.sum.toString() === q) ||
         (item.root !== null && item.root !== undefined && item.root.toString() === q);
 
-      let matchPrice = true;
-      if (params.price === 'under10k') matchPrice = item.price < 10000;
-      else if (params.price === '10kto50k') matchPrice = item.price >= 10000 && item.price <= 50000;
-      else if (params.price === '50kto200k') matchPrice = item.price > 50000 && item.price <= 200000;
-      else if (params.price === 'above200k') matchPrice = item.price > 200000;
+      const matchPrice = matchesPriceRange(item.price, params.price);
 
       return matchCat && matchSearch && matchPrice;
     });
