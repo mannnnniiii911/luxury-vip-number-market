@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { VipNumber } from '@luxury-vip/shared-types';
 import { formatINR } from '@/lib/utils';
 import { analyzeNumberPattern } from '@/lib/patterns';
@@ -8,9 +8,11 @@ import { openEnquireWhatsApp } from '@/lib/whatsapp';
 
 interface NumberDetailModalProps {
   item: VipNumber | null;
+  allNumbers?: VipNumber[];
   isWishlisted: boolean;
   isCompared: boolean;
   onClose: () => void;
+  onSelectSimilar?: (item: VipNumber) => void;
   onToggleWishlist: (id: number) => void;
   onToggleCompare: (item: VipNumber) => void;
   onBuy: (item: VipNumber) => void;
@@ -19,9 +21,11 @@ interface NumberDetailModalProps {
 
 export const NumberDetailModal: React.FC<NumberDetailModalProps> = ({
   item,
+  allNumbers = [],
   isWishlisted,
   isCompared,
   onClose,
+  onSelectSimilar,
   onToggleWishlist,
   onToggleCompare,
   onBuy,
@@ -30,6 +34,34 @@ export const NumberDetailModal: React.FC<NumberDetailModalProps> = ({
   const [alertTarget, setAlertTarget] = useState('');
   const [alertContact, setAlertContact] = useState('');
   const [alertSubmitting, setAlertSubmitting] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setAlertTarget('');
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [item?.id]);
+
+  const similarNumbers = useMemo(() => {
+    if (!item || allNumbers.length === 0) return [];
+    const targetAnalysis = analyzeNumberPattern(item.rawNumber || item.number);
+    const targetPattern = targetAnalysis.patterns[0];
+    const targetTail2 = targetAnalysis.endingDigits.slice(-2);
+    const targetCats = new Set(item.categories || []);
+
+    return allNumbers
+      .filter((n) => n.id !== item.id && n.status !== 'Sold' && n.status !== 'Reserved')
+      .map((n) => {
+        const candAnalysis = analyzeNumberPattern(n.rawNumber || n.number);
+        const patternMatch = candAnalysis.patterns[0] === targetPattern ? 0 : 2_000_000;
+        const hasSharedCategory = (n.categories || []).some((c) => targetCats.has(c)) ? 0 : 1_000_000;
+        const tailMatch = candAnalysis.endingDigits.slice(-2) === targetTail2 ? 0 : 250_000;
+        const priceDiff = Math.abs((n.price || 0) - (item.price || 0));
+        return { item: n, score: patternMatch + hasSharedCategory + tailMatch + priceDiff };
+      })
+      .sort((a, b) => a.score - b.score)
+      .slice(0, 3)
+      .map((x) => x.item);
+  }, [item, allNumbers]);
 
   if (!item) return null;
 
@@ -91,7 +123,7 @@ export const NumberDetailModal: React.FC<NumberDetailModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="p-5 space-y-4 overflow-y-auto">
+        <div ref={bodyRef} className="p-5 space-y-4 overflow-y-auto">
           {/* Status + Price */}
           <div className="bg-white border-2 border-[#080808] p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -195,6 +227,40 @@ export const NumberDetailModal: React.FC<NumberDetailModalProps> = ({
               {alertSubmitting ? 'Saving...' : 'Set Price Drop Alert'}
             </button>
           </form>
+
+          {/* Similar Available Numbers */}
+          {similarNumbers.length > 0 && (
+            <div className="bg-white border-2 border-[#080808] p-4">
+              <div className="flex items-center justify-between mb-2.5">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#080808]">
+                  Similar Available Numbers
+                </h4>
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-[#06C3DF] border border-[#080808] text-[#080808]">
+                  Ready Now
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {similarNumbers.map((sim) => (
+                  <button
+                    key={sim.id}
+                    type="button"
+                    onClick={() => onSelectSimilar?.(sim)}
+                    className="text-left p-2.5 bg-[#F6F4EE] border-2 border-[#080808] hover:bg-[#06C3DF] transition-colors group"
+                  >
+                    <p className="font-display text-lg text-[#080808] leading-none tabular-nums">
+                      {sim.number}
+                    </p>
+                    <p className="text-xs font-extrabold text-[#FF4B0A] group-hover:text-[#080808] mt-1">
+                      {formatINR(sim.price)}
+                    </p>
+                    <p className="text-[10px] font-bold uppercase text-[#080808]/60 group-hover:text-[#080808] mt-0.5 truncate">
+                      {sim.badge || 'Available'}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer Actions */}

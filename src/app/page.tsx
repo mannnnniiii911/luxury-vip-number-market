@@ -571,9 +571,11 @@ export default function HomePage() {
 
       <NumberDetailModal
         item={detailItem}
+        allNumbers={allInventory || items}
         isWishlisted={detailItem ? wishlist.has(detailItem.id) : false}
         isCompared={detailItem ? compareList.some((c) => c.id === detailItem.id) : false}
         onClose={() => setDetailItem(null)}
+        onSelectSimilar={handleInspectNumber}
         onToggleWishlist={handleToggleWishlist}
         onToggleCompare={handleToggleCompare}
         onBuy={(item) => setBuyItem(item)}
