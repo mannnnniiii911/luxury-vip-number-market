@@ -63,11 +63,10 @@ export const VipCard: React.FC<VipCardProps> = React.memo(({
                 onClick={() => onToggleCompare(item)}
                 aria-label={isCompared ? 'Remove from comparison' : 'Add to comparison'}
                 title={isCompared ? 'Comparing' : 'Compare'}
-                className={`h-7 px-1.5 font-mono text-[9px] font-bold uppercase border transition-colors ${
-                  isCompared
-                    ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
-                    : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808]/75 hover:border-[#080808]'
-                }`}
+                className={`h-7 px-1.5 font-mono text-[9px] font-bold uppercase border transition-colors ${isCompared
+                  ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
+                  : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808]/75 hover:border-[#080808]'
+                  }`}
               >
                 {isCompared ? '✓' : 'CMP'}
               </button>
@@ -76,11 +75,10 @@ export const VipCard: React.FC<VipCardProps> = React.memo(({
               type="button"
               onClick={() => onToggleWishlist(item.id)}
               aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-              className={`w-7 h-7 border flex items-center justify-center transition-transform duration-150 active:scale-90 ${
-                isWishlisted
-                  ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
-                  : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808]/75 hover:border-[#080808]'
-              }`}
+              className={`w-7 h-7 border flex items-center justify-center transition-transform duration-150 active:scale-90 ${isWishlisted
+                ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
+                : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808]/75 hover:border-[#080808]'
+                }`}
             >
               <svg
                 className="w-3.5 h-3.5"
@@ -114,13 +112,12 @@ export const VipCard: React.FC<VipCardProps> = React.memo(({
         <div className="mt-2 flex items-center justify-between font-mono text-[9px] sm:text-[10px]">
           <span className="inline-flex items-center gap-1.5 uppercase tracking-wider text-[#080808]/80 font-semibold">
             <span
-              className={`w-1.5 h-1.5 rounded-full inline-block ${
-                status === 'Available'
-                  ? 'bg-[#06C3DF]'
-                  : status === 'Reserved'
+              className={`w-1.5 h-1.5 rounded-full inline-block ${status === 'Available'
+                ? 'bg-[#06C3DF]'
+                : status === 'Reserved'
                   ? 'bg-[#FF4B0A]'
                   : 'bg-[#080808]/40'
-              }`}
+                }`}
             />
             {status}
           </span>
@@ -159,11 +156,10 @@ export const VipCard: React.FC<VipCardProps> = React.memo(({
             type="button"
             disabled={!isAvailable}
             onClick={() => onBuy(item)}
-            className={`py-1.5 sm:py-2 px-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors text-center ${
-              isAvailable
-                ? 'bg-[#080808] text-white hover:bg-[#FF4B0A]'
-                : 'bg-[#F6F4EE] border border-[#080808]/15 text-[#080808]/40 cursor-not-allowed'
-            }`}
+            className={`py-1.5 sm:py-2 px-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-colors text-center ${isAvailable
+              ? 'bg-[#080808] text-white hover:bg-[#FF4B0A]'
+              : 'bg-[#F6F4EE] border border-[#080808]/15 text-[#080808]/40 cursor-not-allowed'
+              }`}
           >
             {isAvailable ? 'Buy Now' : status}
           </button>

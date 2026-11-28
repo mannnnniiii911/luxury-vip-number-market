@@ -57,9 +57,8 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2.5">
                         <span
-                          className={`font-mono px-2 py-0.5 text-[10px] font-bold uppercase ${
-                            status === 'Available' ? 'bg-[#06C3DF] text-[#080808]' : 'bg-[#FF4B0A] text-white'
-                          }`}
+                          className={`font-mono px-2 py-0.5 text-[10px] font-bold uppercase ${status === 'Available' ? 'bg-[#06C3DF] text-[#080808]' : 'bg-[#FF4B0A] text-white'
+                            }`}
                         >
                           {status}
                         </span>

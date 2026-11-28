@@ -47,8 +47,8 @@ export const NumbersGrid: React.FC<NumbersGridProps> = ({
             {isWishlistView
               ? 'YOUR WISHLIST'
               : category === 'All'
-              ? 'VIP NUMBER CATALOG'
-              : `${category} COLLECTION`}
+                ? 'VIP NUMBER CATALOG'
+                : `${category} COLLECTION`}
           </h2>
         </div>
 

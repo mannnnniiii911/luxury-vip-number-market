@@ -69,11 +69,10 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                 <button
                   key={c}
                   onClick={() => setLocalCat(c)}
-                  className={`px-3 py-1.5 text-[11px] font-bold uppercase border transition-colors ${
-                    localCat === c
-                      ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
-                      : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
-                  }`}
+                  className={`px-3 py-1.5 text-[11px] font-bold uppercase border transition-colors ${localCat === c
+                    ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
+                    : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
+                    }`}
                 >
                   {c}
                 </button>
@@ -90,11 +89,10 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                 <button
                   key={p.value}
                   onClick={() => setLocalPrice(p.value)}
-                  className={`px-3 py-2 font-mono text-[11px] font-semibold uppercase border text-left transition-colors ${
-                    localPrice === p.value
-                      ? 'bg-[#06C3DF] border-[#080808] text-[#080808] font-bold'
-                      : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
-                  }`}
+                  className={`px-3 py-2 font-mono text-[11px] font-semibold uppercase border text-left transition-colors ${localPrice === p.value
+                    ? 'bg-[#06C3DF] border-[#080808] text-[#080808] font-bold'
+                    : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
+                    }`}
                 >
                   {p.label}
                 </button>
@@ -111,11 +109,10 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                 <button
                   key={s.value}
                   onClick={() => setLocalSort(s.value)}
-                  className={`w-full px-3 py-2 text-xs font-bold uppercase border text-left transition-colors ${
-                    localSort === s.value
-                      ? 'bg-[#080808] border-[#080808] text-[#06C3DF]'
-                      : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
-                  }`}
+                  className={`w-full px-3 py-2 text-xs font-bold uppercase border text-left transition-colors ${localSort === s.value
+                    ? 'bg-[#080808] border-[#080808] text-[#06C3DF]'
+                    : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
+                    }`}
                 >
                   {s.label}
                 </button>

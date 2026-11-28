@@ -111,13 +111,12 @@ export const NumberDetailModal: React.FC<NumberDetailModalProps> = ({
                 REF #{item.id}
               </span>
               <span
-                className={`font-mono text-[10px] font-bold uppercase px-2 py-0.5 ${
-                  status === 'Available'
-                    ? 'bg-[#06C3DF] text-[#080808]'
-                    : status === 'Reserved'
+                className={`font-mono text-[10px] font-bold uppercase px-2 py-0.5 ${status === 'Available'
+                  ? 'bg-[#06C3DF] text-[#080808]'
+                  : status === 'Reserved'
                     ? 'bg-[#FF4B0A] text-white'
                     : 'bg-[#080808] text-white'
-                }`}
+                  }`}
               >
                 {status}
               </span>
@@ -162,22 +161,20 @@ export const NumberDetailModal: React.FC<NumberDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleWishlist(item.id)}
-                className={`px-3 py-2 text-xs font-bold uppercase border transition-colors ${
-                  isWishlisted
-                    ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
-                    : 'bg-[#F6F4EE] border-[#080808]/20 text-[#080808] hover:border-[#080808]'
-                }`}
+                className={`px-3 py-2 text-xs font-bold uppercase border transition-colors ${isWishlisted
+                  ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
+                  : 'bg-[#F6F4EE] border-[#080808]/20 text-[#080808] hover:border-[#080808]'
+                  }`}
               >
                 {isWishlisted ? '♥ Saved' : '♡ Save'}
               </button>
               <button
                 type="button"
                 onClick={() => onToggleCompare(item)}
-                className={`px-3 py-2 text-xs font-bold uppercase border transition-colors ${
-                  isCompared
-                    ? 'bg-[#080808] border-[#080808] text-[#06C3DF]'
-                    : 'bg-[#F6F4EE] border-[#080808]/20 text-[#080808] hover:border-[#080808]'
-                }`}
+                className={`px-3 py-2 text-xs font-bold uppercase border transition-colors ${isCompared
+                  ? 'bg-[#080808] border-[#080808] text-[#06C3DF]'
+                  : 'bg-[#F6F4EE] border-[#080808]/20 text-[#080808] hover:border-[#080808]'
+                  }`}
               >
                 {isCompared ? '✓ Comparing' : '+ Compare'}
               </button>
@@ -292,11 +289,10 @@ export const NumberDetailModal: React.FC<NumberDetailModalProps> = ({
               onClose();
               onBuy(item);
             }}
-            className={`py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
-              isAvailable
-                ? 'bg-[#FF4B0A] text-white hover:bg-[#080808]'
-                : 'bg-[#F6F4EE] border border-[#080808]/15 text-[#080808]/45 cursor-not-allowed'
-            }`}
+            className={`py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${isAvailable
+              ? 'bg-[#FF4B0A] text-white hover:bg-[#080808]'
+              : 'bg-[#F6F4EE] border border-[#080808]/15 text-[#080808]/45 cursor-not-allowed'
+              }`}
           >
             {isAvailable ? 'Reserve / Buy Now' : status}
           </button>

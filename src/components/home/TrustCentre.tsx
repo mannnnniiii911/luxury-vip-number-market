@@ -109,9 +109,8 @@ export const TrustCentre: React.FC = () => {
                   <span className="text-xs sm:text-sm font-bold text-[#080808]">
                     {faq.q}
                   </span>
-                  <span className={`font-mono w-6 h-6 text-xs font-bold flex items-center justify-center border flex-shrink-0 transition-colors ${
-                    isOpen ? 'bg-[#06C3DF] border-[#080808] text-[#080808]' : 'bg-[#F6F4EE] border-[#080808]/20 text-[#080808]'
-                  }`}>
+                  <span className={`font-mono w-6 h-6 text-xs font-bold flex items-center justify-center border flex-shrink-0 transition-colors ${isOpen ? 'bg-[#06C3DF] border-[#080808] text-[#080808]' : 'bg-[#F6F4EE] border-[#080808]/20 text-[#080808]'
+                    }`}>
                     {isOpen ? '−' : '+'}
                   </span>
                 </button>
