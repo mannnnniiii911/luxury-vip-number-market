@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import numbersData from '../../../../../public/data/numbers.json';
-import { VipNumber } from '@luxury-vip/shared-types';
 import { matchesPriceRange } from '@/lib/price-ranges';
-
-const inventory: VipNumber[] = numbersData as VipNumber[];
+import { getMergedInventory } from '@/lib/server-store';
+import { matchesSmartSearch } from '@/lib/smart-search';
+import { SearchMatchMode } from '@/types/marketplace';
 
 function maxRepeatCount(raw: string): number {
   if (!raw) return 0;
@@ -15,63 +14,49 @@ function maxRepeatCount(raw: string): number {
   return vals.length > 0 ? Math.max(...vals) : 0;
 }
 
-function matchesPatternCategory(item: VipNumber, cat: string): boolean {
+function matchesPatternCategory(item: { categories?: string[]; badge?: string; rawNumber: string; number: string }, cat: string): boolean {
   if (!cat || cat === 'All') return true;
   if (item.categories && item.categories.includes(cat)) return true;
   if (item.badge && item.badge === cat) return true;
 
-  const num = item.rawNumber || item.number.replace(/\D/g, '');
-  if (cat === 'AB AB' || cat === 'ABAB') {
-    return /(..).*\1/.test(num.slice(-4)) || /(.)(.)\1\2/.test(num);
+  const num = (item.rawNumber || item.number || '').replace(/\s+/g, '');
+  if (!num) return false;
+
+  if (cat === '00001') return num.endsWith('00001');
+  if (cat === '88888') return (num.match(/8/g) || []).length >= 5;
+  if (cat === '22222') return num.includes('22222') || num.includes('2222');
+  if (cat === '786') return num.includes('786');
+  if (cat === '99999') return num.includes('99999') || num.includes('9999');
+  if (cat === 'Mirror') {
+    const tail = num.slice(-6);
+    const rev = tail.split('').reverse().join('');
+    return tail === rev || num.slice(-4) === num.slice(-8, -4).split('').reverse().join('');
   }
-  if (cat === 'AA BB' || cat === 'AABB') {
-    return /(.)\1(.)\2/.test(num);
-  }
-  if (cat === 'AB BA') {
-    return /(.)(.)\2\1/.test(num);
-  }
-  if (cat === 'AAA') {
-    return /(.)\1\1/.test(num);
-  }
-  if (cat === 'AAAAA') {
-    return /(.)\1\1\1\1/.test(num);
-  }
-  if (cat === '786 Series' || cat === '786') {
-    return num.includes('786');
-  }
-  if (cat === 'VIP Numbers' || cat === 'VIP NUMBER') {
-    return item.badge === 'VIP NUMBER' || (item.categories && item.categories.includes('VIP NUMBER'));
-  }
-  if (cat === 'Repeating Numbers') {
-    return /(.)\1/.test(num);
-  }
-  if (cat === 'Fancy Numbers') {
-    return /(.)\1{2,}/.test(num) || /(..).*\1/.test(num) || num.includes('786');
-  }
+  if (cat === 'Tetra') return /(\d)\1{3}/.test(num);
+  if (cat === 'XYXYXY') return /(\d)(\d)\1\2\1\2/.test(num) || /(\d{2})\1\1/.test(num);
+  if (cat === 'Repeating') return /(\d)\1{4,}/.test(num) || maxRepeatCount(num) >= 5;
+  if (cat === 'Double') return /(\d)\1(\d)\2(\d)\3/.test(num);
+  if (cat === 'Sequential') return /(?:0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)/.test(num);
+
   return false;
 }
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const category = searchParams.get('category') || 'All';
-  const search = (searchParams.get('search') || '').trim().toLowerCase();
+  const search = (searchParams.get('search') || '').trim();
+  const mode = (searchParams.get('mode') || 'contains') as SearchMatchMode;
   const price = searchParams.get('price') || 'all';
   const sort = searchParams.get('sort') || 'default';
   const page = parseInt(searchParams.get('page') || '1', 10);
   const limit = parseInt(searchParams.get('limit') || '30', 10);
 
-  let filtered = inventory.filter((item) => {
+  const inventory = getMergedInventory();
+
+  const filtered = inventory.filter((item) => {
     const matchesCategory = matchesPatternCategory(item, category);
-    const matchesSearch =
-      !search ||
-      item.number.toLowerCase().includes(search) ||
-      item.rawNumber.includes(search) ||
-      (item.title && item.title.toLowerCase().includes(search)) ||
-      (item.sum !== null && item.sum !== undefined && item.sum.toString() === search) ||
-      (item.root !== null && item.root !== undefined && item.root.toString() === search);
-
+    const matchesSearch = matchesSmartSearch(item, search, mode);
     const matchesPrice = matchesPriceRange(item.price, price);
-
     return matchesCategory && matchesSearch && matchesPrice;
   });
 
@@ -81,10 +66,12 @@ export async function GET(req: NextRequest) {
       if (priceDiff !== 0) return priceDiff;
       return maxRepeatCount(b.rawNumber) - maxRepeatCount(a.rawNumber);
     });
-  } else if (sort === 'price-asc') {
+  } else if (sort === 'price-asc' || sort === 'price_asc') {
     filtered.sort((a, b) => (a.price || 0) - (b.price || 0));
-  } else if (sort === 'price-desc') {
+  } else if (sort === 'price-desc' || sort === 'price_desc') {
     filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+  } else if (sort === 'repeating') {
+    filtered.sort((a, b) => maxRepeatCount(b.rawNumber) - maxRepeatCount(a.rawNumber));
   } else if (sort === 'sum') {
     filtered.sort((a, b) => (a.sum || 0) - (b.sum || 0));
   }
@@ -95,21 +82,14 @@ export async function GET(req: NextRequest) {
   const paginatedData = filtered.slice(startIndex, startIndex + limit);
   const hasMore = Math.max(0, total - page * limit);
 
-  return NextResponse.json(
-    {
-      data: paginatedData,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages,
-        hasMore,
-      },
+  return NextResponse.json({
+    data: paginatedData,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages,
+      hasMore,
     },
-    {
-      headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-      },
-    }
-  );
+  });
 }

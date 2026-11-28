@@ -15,8 +15,11 @@ import { CategoryPills } from '@/components/home/CategoryPills';
 import { NumerologyFinder } from '@/components/home/NumerologyFinder';
 import { NumbersGrid } from '@/components/home/NumbersGrid';
 import { LoadMoreButton } from '@/components/home/LoadMoreButton';
+import { RecentlyViewed } from '@/components/home/RecentlyViewed';
+import { CompareBar } from '@/components/home/CompareBar';
 import { TrendingCollections } from '@/components/home/TrendingCollections';
 import { HowItWorks } from '@/components/home/HowItWorks';
+import { TrustCentre } from '@/components/home/TrustCentre';
 import { TrustGuarantees } from '@/components/home/TrustGuarantees';
 import { SocialProof } from '@/components/home/SocialProof';
 import { ConciergeCTA } from '@/components/home/ConciergeCTA';
@@ -27,10 +30,14 @@ import { BuyModal } from '@/components/modals/BuyModal';
 import { EnquireModal } from '@/components/modals/EnquireModal';
 import { FilterModal } from '@/components/modals/FilterModal';
 import { InfoModal } from '@/components/modals/InfoModal';
+import { NumberDetailModal } from '@/components/modals/NumberDetailModal';
+import { CompareModal } from '@/components/modals/CompareModal';
 
 // API
 import { fetchNumbers, matchNumerology, prefetchInventory, matchesPatternCategory } from '@/lib/api';
 import { matchesPriceRange } from '@/lib/price-ranges';
+import { matchesSmartSearch } from '@/lib/smart-search';
+import { SearchMatchMode } from '@/types/marketplace';
 import { maxRepeatCount } from '@/lib/utils';
 import { openConciergeWhatsApp, openBuyNowWhatsApp, openEnquireWhatsApp } from '@/lib/whatsapp';
 import initialCatalogData from '@/data/initial-catalog.json';
@@ -45,6 +52,7 @@ export default function HomePage() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchMode, setSearchMode] = useState<SearchMatchMode>('contains');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [priceFilter, setPriceFilter] = useState('all');
   const [sortFilter, setSortFilter] = useState('default');
@@ -58,6 +66,12 @@ export default function HomePage() {
 
   // Wishlist
   const [wishlist, setWishlist] = useState<Set<number>>(new Set());
+
+  // Compare (up to 3) & Recently Viewed & Detail Modal
+  const [compareList, setCompareList] = useState<VipNumber[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [recentlyViewed, setRecentlyViewed] = useState<VipNumber[]>([]);
+  const [detailItem, setDetailItem] = useState<VipNumber | null>(null);
 
   // Modals
   const [enquireItem, setEnquireItem] = useState<VipNumber | null>(null);
@@ -151,15 +165,55 @@ export default function HomePage() {
     }
   }, [page, loadNumbers, allInventory]);
 
-  // ── Wishlist persistence ──────────────────────────────────────────
+  // ── Wishlist & Recently Viewed persistence ────────────────────────
   useEffect(() => {
     try {
       const stored = localStorage.getItem('vip_wishlist');
       if (stored) {
         setWishlist(new Set(JSON.parse(stored)));
       }
+      const recent = localStorage.getItem('vip_recently_viewed');
+      if (recent) {
+        setRecentlyViewed(JSON.parse(recent));
+      }
     } catch {}
   }, []);
+
+  const handleInspectNumber = useCallback((item: VipNumber) => {
+    setDetailItem(item);
+    fetch(`/api/v1/numbers/${item.id}/view`, { method: 'POST' }).catch(() => {});
+    setRecentlyViewed((prev) => {
+      const deduped = [item, ...prev.filter((p) => p.id !== item.id)].slice(0, 10);
+      try {
+        localStorage.setItem('vip_recently_viewed', JSON.stringify(deduped));
+      } catch {}
+      return deduped;
+    });
+  }, []);
+
+  const handleClearRecent = useCallback(() => {
+    setRecentlyViewed([]);
+    try {
+      localStorage.removeItem('vip_recently_viewed');
+    } catch {}
+  }, []);
+
+  const handleToggleCompare = useCallback(
+    (item: VipNumber) => {
+      setCompareList((prev) => {
+        if (prev.some((p) => p.id === item.id)) {
+          return prev.filter((p) => p.id !== item.id);
+        }
+        if (prev.length >= 3) {
+          showToast('You can compare up to 3 numbers at once.');
+          return prev;
+        }
+        showToast(`Added ${item.number} to comparison`);
+        return [...prev, item];
+      });
+    },
+    [showToast]
+  );
 
   const handleToggleWishlist = useCallback(
     (id: number) => {
@@ -272,10 +326,13 @@ export default function HomePage() {
     [showToast]
   );
 
-  // ── Buy success (from modal if needed) ───────────────────────────
+  // ── Buy success (from modal) ─────────────────────────────────────
   const handleBuySuccess = useCallback(
     (item: VipNumber, carrier: string) => {
-      showToast(`Escrow reservation started for ${item.number} on ${carrier}!`);
+      setAllInventory((prev) =>
+        prev ? prev.map((n) => (n.id === item.id ? { ...n, status: 'Reserved' } : n)) : prev
+      );
+      showToast(`Order reserved for ${item.number} on ${carrier}!`);
     },
     [showToast]
   );
@@ -314,16 +371,9 @@ export default function HomePage() {
   const instantFiltered = useMemo(() => {
     if (!allInventory || allInventory.length === 0) return null;
 
-    const q = searchQuery.trim().toLowerCase();
     const filtered = allInventory.filter((item) => {
       const matchCat = matchesPatternCategory(item, selectedCategory);
-      const matchSearch =
-        !q ||
-        item.number.toLowerCase().includes(q) ||
-        item.rawNumber.includes(q) ||
-        (item.title && item.title.toLowerCase().includes(q)) ||
-        (item.sum !== null && item.sum !== undefined && item.sum.toString() === q) ||
-        (item.root !== null && item.root !== undefined && item.root.toString() === q);
+      const matchSearch = matchesSmartSearch(item, searchQuery, searchMode);
       const matchPrice = matchesPriceRange(item.price, priceFilter);
       return matchCat && matchSearch && matchPrice;
     });
@@ -345,7 +395,7 @@ export default function HomePage() {
       sorted.sort((a, b) => (a.sum || 0) - (b.sum || 0));
     }
     return sorted;
-  }, [allInventory, selectedCategory, searchQuery, priceFilter, sortFilter]);
+  }, [allInventory, selectedCategory, searchQuery, searchMode, priceFilter, sortFilter]);
 
   const activeItems = useMemo(() => {
     if (instantFiltered) {
@@ -384,7 +434,9 @@ export default function HomePage() {
           {/* Hero / Search */}
           <HeroBanner
             searchQuery={searchQuery}
+            searchMode={searchMode}
             onSearch={setSearchQuery}
+            onSearchModeChange={setSearchMode}
             onOpenFilter={() => setFilterOpen(true)}
           />
 
@@ -425,9 +477,13 @@ export default function HomePage() {
             totalCount={displayTotal}
             category={selectedCategory}
             wishlist={wishlist}
+            compareIds={new Set(compareList.map((c) => c.id))}
+            isWishlistView={isWishlistTab}
             onToggleWishlist={handleToggleWishlist}
+            onToggleCompare={handleToggleCompare}
+            onInspect={handleInspectNumber}
             onEnquire={handleEnquire}
-            onBuy={handleBuyNow}
+            onBuy={(item) => setBuyItem(item)}
             onReset={handleReset}
             loading={loading}
           />
@@ -441,12 +497,20 @@ export default function HomePage() {
             />
           )}
 
+          {/* Recently Viewed */}
+          <RecentlyViewed
+            items={recentlyViewed}
+            onSelect={handleInspectNumber}
+            onClear={handleClearRecent}
+          />
+
           {/* Discovery sections (catalog tab only) */}
           {activeTab === 'catalog' && (
             <>
               <TrendingCollections onSelectCategory={handleSelectCategory} />
               <HowItWorks />
               <TrustGuarantees />
+              <TrustCentre />
               <SocialProof />
               <ConciergeCTA />
             </>
@@ -504,6 +568,31 @@ export default function HomePage() {
           onClose={() => setInfoModal(null)}
         />
       )}
+
+      <NumberDetailModal
+        item={detailItem}
+        isWishlisted={detailItem ? wishlist.has(detailItem.id) : false}
+        isCompared={detailItem ? compareList.some((c) => c.id === detailItem.id) : false}
+        onClose={() => setDetailItem(null)}
+        onToggleWishlist={handleToggleWishlist}
+        onToggleCompare={handleToggleCompare}
+        onBuy={(item) => setBuyItem(item)}
+        onToast={showToast}
+      />
+
+      <CompareModal
+        isOpen={compareOpen}
+        items={compareList}
+        onClose={() => setCompareOpen(false)}
+        onRemove={(id) => setCompareList((prev) => prev.filter((p) => p.id !== id))}
+        onClear={() => setCompareList([])}
+      />
+
+      <CompareBar
+        items={compareList}
+        onOpenCompare={() => setCompareOpen(true)}
+        onClear={() => setCompareList([])}
+      />
 
       {/* Toast */}
       <Toast message={toastMessage} />

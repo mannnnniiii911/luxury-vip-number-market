@@ -63,6 +63,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onShowInfo }) => {
                   How It Works
                 </a>
               </li>
+              <li>
+                <a href="/track" className="hover:text-[#06C3DF] transition-colors">
+                  Track Order
+                </a>
+              </li>
             </ul>
           </div>
 

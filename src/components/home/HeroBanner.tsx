@@ -1,16 +1,32 @@
 'use client';
 
 import React from 'react';
+import { SearchMatchMode } from '@/types/marketplace';
 
 interface HeroBannerProps {
   searchQuery: string;
+  searchMode?: SearchMatchMode;
   onSearch: (q: string) => void;
+  onSearchModeChange?: (mode: SearchMatchMode) => void;
   onOpenFilter: () => void;
 }
 
+const SEARCH_MODES: Array<{ value: SearchMatchMode; label: string }> = [
+  { value: 'contains', label: 'Contains' },
+  { value: 'endsWith', label: 'Ends With' },
+  { value: 'startsWith', label: 'Starts With' },
+  { value: 'exact', label: 'Exact' },
+  { value: 'repeating', label: 'Repeating' },
+  { value: 'sequential', label: 'Sequential' },
+  { value: 'mirror', label: 'Mirror' },
+  { value: 'double', label: 'Double-Digit' },
+];
+
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   searchQuery,
+  searchMode = 'contains',
   onSearch,
+  onSearchModeChange,
   onOpenFilter,
 }) => {
   const scrollToCatalog = () => {
@@ -46,7 +62,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </h2>
 
         <p className="mt-4 text-sm sm:text-base lg:text-lg font-semibold text-[#080808] max-w-xl leading-snug">
-          Find exclusive VIP mobile numbers that make you stand out. Instant MNP porting, 100% legal ownership.
+          Find exclusive VIP mobile numbers that make you stand out. Official TRAI MNP porting, 100% legal ownership.
         </p>
 
         {/* Prominent CTA + Search Bar */}
@@ -58,7 +74,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             EXPLORE VIP NUMBERS →
           </button>
 
-          {/* Prominent Search Input */}
+          {/* Prominent Smart Search Input */}
           <div className="flex-1 flex items-center bg-white border-2 border-[#080808] shadow-[4px_4px_0px_#080808]">
             <div className="pl-3.5 text-[#080808]">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -70,7 +86,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearch(e.target.value)}
-              placeholder="Search digits (e.g. 9999, 00001, 786)..."
+              placeholder="Smart Search: 999, 00001, 1234, 8888, 786..."
               className="w-full px-3 py-3 text-sm font-bold text-[#080808] placeholder:text-[#080808]/45 bg-transparent border-0 focus:ring-0 focus:outline-none"
             />
             {searchQuery && (
@@ -94,6 +110,34 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Smart Number Finder Mode Pills */}
+        {onSearchModeChange && (
+          <div className="mt-3 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1.5 min-w-max">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#080808] mr-1">
+                FINDER MODE:
+              </span>
+              {SEARCH_MODES.map((m) => {
+                const active = searchMode === m.value;
+                return (
+                  <button
+                    key={m.value}
+                    type="button"
+                    onClick={() => onSearchModeChange(m.value)}
+                    className={`px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider border-2 border-[#080808] transition-colors ${
+                      active
+                        ? 'bg-[#080808] text-[#06C3DF]'
+                        : 'bg-[#F6F4EE] text-[#080808] hover:bg-white'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

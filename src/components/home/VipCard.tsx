@@ -7,7 +7,10 @@ import { formatINR } from '@/lib/utils';
 interface VipCardProps {
   item: VipNumber;
   isWishlisted: boolean;
+  isCompared?: boolean;
   onToggleWishlist: (id: number) => void;
+  onToggleCompare?: (item: VipNumber) => void;
+  onInspect?: (item: VipNumber) => void;
   onEnquire: (item: VipNumber) => void;
   onBuy: (item: VipNumber) => void;
 }
@@ -15,7 +18,10 @@ interface VipCardProps {
 export const VipCard: React.FC<VipCardProps> = React.memo(({
   item,
   isWishlisted,
+  isCompared = false,
   onToggleWishlist,
+  onToggleCompare,
+  onInspect,
   onEnquire,
   onBuy,
 }) => {
@@ -25,6 +31,8 @@ export const VipCard: React.FC<VipCardProps> = React.memo(({
       : Math.round(item.price * 1.25);
 
   const discountPct = Math.round(((originalPrice - item.price) / originalPrice) * 100);
+  const status = item.status === 'Sold' ? 'Sold' : item.status === 'Reserved' ? 'Reserved' : 'Available';
+  const isAvailable = status === 'Available';
 
   return (
     <article
@@ -45,47 +53,81 @@ export const VipCard: React.FC<VipCardProps> = React.memo(({
             )}
           </div>
 
-          <button
-            onClick={() => onToggleWishlist(item.id)}
-            aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-            className={`w-7 h-7 border border-[#080808] flex items-center justify-center transition-colors ${
-              isWishlisted
-                ? 'bg-[#FF4B0A] text-white'
-                : 'bg-[#F6F4EE] text-[#080808] hover:bg-[#06C3DF]'
-            }`}
-          >
-            <svg
-              className="w-3.5 h-3.5"
-              fill={isWishlisted ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              strokeWidth="2.5"
-              viewBox="0 0 24 24"
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {onToggleCompare && (
+              <button
+                onClick={() => onToggleCompare(item)}
+                aria-label={isCompared ? 'Remove from comparison' : 'Add to comparison'}
+                title={isCompared ? 'Remove from comparison' : 'Compare'}
+                className={`h-7 px-1.5 border border-[#080808] text-[9px] font-extrabold uppercase transition-colors ${
+                  isCompared
+                    ? 'bg-[#080808] text-[#06C3DF]'
+                    : 'bg-[#F6F4EE] text-[#080808] hover:bg-[#06C3DF]'
+                }`}
+              >
+                {isCompared ? '✓' : 'CMP'}
+              </button>
+            )}
+            <button
+              onClick={() => onToggleWishlist(item.id)}
+              aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+              className={`w-7 h-7 border border-[#080808] flex items-center justify-center transition-colors ${
+                isWishlisted
+                  ? 'bg-[#FF4B0A] text-white'
+                  : 'bg-[#F6F4EE] text-[#080808] hover:bg-[#06C3DF]'
+              }`}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </svg>
-          </button>
+              <svg
+                className="w-3.5 h-3.5"
+                fill={isWishlisted ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="2.5"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        {/* Large Readable Mobile Number */}
-        <div className="py-1.5 sm:py-2 border-y border-[#080808]/15">
+        {/* Large Readable Mobile Number (click to inspect details) */}
+        <button
+          type="button"
+          onClick={() => onInspect && onInspect(item)}
+          className="w-full text-left py-1.5 sm:py-2 border-y border-[#080808]/15 hover:bg-[#F6F4EE] transition-colors"
+        >
           <p className="font-display text-[19px] sm:text-[26px] lg:text-[28px] leading-tight tracking-tight sm:tracking-wide text-[#080808] tabular-nums break-words">
             {item.number}
           </p>
-        </div>
+        </button>
 
-        {/* Availability + Instant UPC */}
+        {/* Availability + Details link */}
         <div className="mt-2 flex items-center justify-between text-[9px] sm:text-[11px] font-bold text-[#080808]/70">
           <span className="inline-flex items-center gap-1 uppercase tracking-wider text-[#080808]">
-            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#06C3DF] border border-[#080808] inline-block" />
-            AVAILABLE
+            <span
+              className={`w-1.5 h-1.5 sm:w-2 sm:h-2 border border-[#080808] inline-block ${
+                status === 'Available'
+                  ? 'bg-[#06C3DF]'
+                  : status === 'Reserved'
+                  ? 'bg-[#FF4B0A]'
+                  : 'bg-[#080808]'
+              }`}
+            />
+            {status.toUpperCase()}
           </span>
-          <span className="hidden sm:inline uppercase tracking-wider text-[#080808]/60">
-            INSTANT UPC
-          </span>
+          {onInspect && (
+            <button
+              type="button"
+              onClick={() => onInspect(item)}
+              className="uppercase tracking-wider text-[#080808]/70 hover:text-[#FF4B0A] underline"
+            >
+              Details
+            </button>
+          )}
         </div>
       </div>
 
@@ -108,10 +150,15 @@ export const VipCard: React.FC<VipCardProps> = React.memo(({
             Enquire
           </button>
           <button
+            disabled={!isAvailable}
             onClick={() => onBuy(item)}
-            className="py-1.5 sm:py-2 px-1 sm:px-2 bg-[#FF4B0A] border-2 border-[#080808] text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider hover:bg-[#080808] transition-colors text-center"
+            className={`py-1.5 sm:py-2 px-1 sm:px-2 border-2 border-[#080808] text-[10px] sm:text-xs font-extrabold uppercase tracking-wider transition-colors text-center ${
+              isAvailable
+                ? 'bg-[#FF4B0A] text-white hover:bg-[#080808]'
+                : 'bg-[#E5E5E5] text-[#080808]/45 cursor-not-allowed'
+            }`}
           >
-            Buy Now
+            {isAvailable ? 'Buy Now' : status}
           </button>
         </div>
       </div>
