@@ -20,7 +20,7 @@ const SORT_OPTIONS = [
   { label: 'Default (Price: Low to High)', value: 'default' },
   { label: 'Price: Low to High', value: 'price_asc' },
   { label: 'Price: High to Low', value: 'price_desc' },
-  { label: 'Repeating Digits', value: 'repeating' },
+  { label: 'Repeating Digits First', value: 'repeating' },
 ];
 
 export const FilterModal: React.FC<FilterModalProps> = ({
@@ -45,14 +45,15 @@ export const FilterModal: React.FC<FilterModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-[#F6F4EE] border-2 border-[#080808] w-full max-w-md shadow-[6px_6px_0px_#080808] overflow-hidden">
-        <div className="bg-[#06C3DF] border-b-2 border-[#080808] px-5 py-3.5 flex items-center justify-between">
-          <h3 className="font-display text-2xl text-[#080808] uppercase">
-            FILTER & SORT
+      <div className="animate-modal-enter bg-white border border-[#080808]/20 w-full max-w-md shadow-editorial-lg overflow-hidden">
+        <div className="bg-[#F6F4EE] border-b border-[#080808]/15 px-5 py-3.5 flex items-center justify-between">
+          <h3 className="font-display text-2xl text-[#080808] uppercase tracking-wide">
+            FILTER &amp; SORT
           </h3>
           <button
             onClick={onClose}
-            className="w-8 h-8 bg-white border-2 border-[#080808] text-[#080808] font-extrabold flex items-center justify-center hover:bg-[#FF4B0A] hover:text-white transition-colors"
+            aria-label="Close filters"
+            className="w-8 h-8 bg-white border border-[#080808]/20 text-[#080808] font-bold flex items-center justify-center hover:border-[#080808] transition-colors"
           >
             ✕
           </button>
@@ -60,18 +61,18 @@ export const FilterModal: React.FC<FilterModalProps> = ({
 
         <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#080808] mb-2">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#080808]/65 mb-2">
               Category
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {CATEGORIES.map((c) => (
                 <button
                   key={c}
                   onClick={() => setLocalCat(c)}
-                  className={`px-3 py-1.5 text-xs font-extrabold uppercase border-2 border-[#080808] ${
+                  className={`px-3 py-1.5 text-[11px] font-bold uppercase border transition-colors ${
                     localCat === c
-                      ? 'bg-[#080808] text-[#06C3DF]'
-                      : 'bg-white text-[#080808] hover:bg-[#06C3DF]'
+                      ? 'bg-[#06C3DF] border-[#080808] text-[#080808]'
+                      : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
                   }`}
                 >
                   {c}
@@ -81,18 +82,18 @@ export const FilterModal: React.FC<FilterModalProps> = ({
           </div>
 
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#080808] mb-2">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#080808]/65 mb-2">
               Price Range
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5">
               {PRICE_RANGES.map((p) => (
                 <button
                   key={p.value}
                   onClick={() => setLocalPrice(p.value)}
-                  className={`px-3 py-2 text-xs font-extrabold uppercase border-2 border-[#080808] text-left ${
+                  className={`px-3 py-2 font-mono text-[11px] font-semibold uppercase border text-left transition-colors ${
                     localPrice === p.value
-                      ? 'bg-[#FF4B0A] text-white'
-                      : 'bg-white text-[#080808] hover:bg-[#06C3DF]'
+                      ? 'bg-[#06C3DF] border-[#080808] text-[#080808] font-bold'
+                      : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
                   }`}
                 >
                   {p.label}
@@ -102,18 +103,18 @@ export const FilterModal: React.FC<FilterModalProps> = ({
           </div>
 
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#080808] mb-2">
-              Sort By
+            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#080808]/65 mb-2">
+              Sort Order
             </p>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {SORT_OPTIONS.map((s) => (
                 <button
                   key={s.value}
                   onClick={() => setLocalSort(s.value)}
-                  className={`w-full px-3 py-2 text-xs font-extrabold uppercase border-2 border-[#080808] text-left ${
+                  className={`w-full px-3 py-2 text-xs font-bold uppercase border text-left transition-colors ${
                     localSort === s.value
-                      ? 'bg-[#080808] text-[#06C3DF]'
-                      : 'bg-white text-[#080808] hover:bg-[#06C3DF]'
+                      ? 'bg-[#080808] border-[#080808] text-[#06C3DF]'
+                      : 'bg-[#F6F4EE] border-[#080808]/15 text-[#080808] hover:border-[#080808]'
                   }`}
                 >
                   {s.label}
@@ -123,13 +124,13 @@ export const FilterModal: React.FC<FilterModalProps> = ({
           </div>
         </div>
 
-        <div className="p-4 bg-white border-t-2 border-[#080808] flex gap-3">
+        <div className="p-4 bg-[#F6F4EE] border-t border-[#080808]/15 flex gap-3">
           <button
             onClick={() => {
               onApply('All', 'all', 'default');
               onClose();
             }}
-            className="flex-1 py-2.5 bg-[#F6F4EE] border-2 border-[#080808] text-xs font-extrabold uppercase tracking-wider text-[#080808]"
+            className="flex-1 py-2.5 bg-white border border-[#080808]/25 text-xs font-bold uppercase tracking-wider text-[#080808] hover:border-[#080808]"
           >
             Reset
           </button>
@@ -138,7 +139,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
               onApply(localCat, localPrice, localSort);
               onClose();
             }}
-            className="flex-1 py-2.5 bg-[#FF4B0A] border-2 border-[#080808] text-xs font-extrabold uppercase tracking-wider text-white shadow-[2px_2px_0px_#080808]"
+            className="flex-1 py-2.5 bg-[#080808] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#FF4B0A] transition-colors"
           >
             Apply Filters
           </button>

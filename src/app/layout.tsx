@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Anton, DM_Sans } from 'next/font/google';
+import { Anton, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
 const anton = Anton({
@@ -16,11 +16,18 @@ const dmSans = DM_Sans({
   display: 'swap',
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-mono',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://vip-number-shop.vercel.app'),
   title: 'VIP Number Shop — Exclusive VIP Mobile Numbers in India',
   description:
-    'Find exclusive VIP mobile numbers that make you stand out. Official TRAI MNP porting, 100% legal ownership, and direct WhatsApp concierge.',
+    'Discover exceptional VIP mobile numbers. Official TRAI MNP porting, 100% legal ownership, and direct WhatsApp concierge.',
   alternates: {
     canonical: '/',
   },
@@ -69,7 +76,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${anton.variable} ${dmSans.variable}`}>
+    <html lang="en" className={`${anton.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}>
       <body className="min-h-screen flex flex-col items-center bg-[#F6F4EE] text-[#080808] font-sans antialiased selection:bg-[#06C3DF] selection:text-[#080808]">
         <script
           type="application/ld+json"

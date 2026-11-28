@@ -17,27 +17,29 @@ export const CompareBar: React.FC<CompareBarProps> = ({
   if (items.length === 0) return null;
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md bg-[#080808] text-white border-2 border-[#06C3DF] px-4 py-2.5 shadow-[4px_4px_0px_#FF4B0A] flex items-center justify-between gap-3">
+    <div className="animate-modal-enter fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg bg-[#080808] text-white border border-[#06C3DF] px-4 py-2.5 shadow-editorial-lg flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#06C3DF]">
+        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#06C3DF]">
           COMPARE ({items.length}/3)
         </p>
-        <p className="text-xs font-bold truncate">
-          {items.map((i) => i.number).join(' • ')}
+        <p className="font-mono text-xs font-semibold truncate mt-0.5">
+          {items.map((i) => i.number).join('  •  ')}
         </p>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         <button
+          type="button"
           onClick={onClear}
-          className="text-[11px] font-extrabold uppercase text-white/70 hover:text-white"
+          className="font-mono text-[10px] font-bold uppercase text-white/65 hover:text-white px-2 py-1"
         >
           Clear
         </button>
         <button
+          type="button"
           onClick={onOpenCompare}
-          className="px-3 py-1.5 bg-[#06C3DF] text-[#080808] border border-white text-xs font-extrabold uppercase tracking-wider hover:bg-[#FF4B0A] hover:text-white transition-colors"
+          className="px-3.5 py-1.5 bg-[#06C3DF] text-[#080808] text-[11px] font-bold uppercase tracking-wider hover:bg-[#FF4B0A] hover:text-white transition-colors"
         >
-          Compare
+          Compare Now
         </button>
       </div>
     </div>

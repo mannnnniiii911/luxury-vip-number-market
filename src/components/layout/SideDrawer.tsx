@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { openConciergeWhatsApp } from '@/lib/whatsapp';
 
 interface SideDrawerProps {
@@ -25,11 +26,11 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
   return (
     <div id="side-drawer" className="fixed inset-0 z-[100]">
       <div className="modal-backdrop absolute inset-0" onClick={onClose} />
-      <div className="absolute top-0 right-0 h-full w-[310px] bg-[#F6F4EE] border-l-2 border-[#080808] p-5 flex flex-col justify-between">
+      <div className="absolute top-0 right-0 h-full w-[300px] bg-[#F6F4EE] border-l border-[#080808]/20 shadow-editorial-lg p-5 flex flex-col justify-between">
         <div>
-          <div className="flex items-center justify-between pb-4 border-b-2 border-[#080808]">
-            <div className="flex items-center gap-2.5">
-              <svg className="w-8 h-8 flex-shrink-0" viewBox="0 0 48 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <div className="flex items-center justify-between pb-4 border-b border-[#080808]/15">
+            <div className="flex items-center gap-2">
+              <svg className="w-7 h-7 flex-shrink-0" viewBox="0 0 48 52" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <polygon points="4,2 18,2 22,14 8,14" fill="#080808" />
                 <polygon points="30,2 44,2 40,14 26,14" fill="#06C3DF" />
                 <polygon points="20,2 28,2 26,10 22,10" fill="#FF4B0A" />
@@ -37,80 +38,87 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
                 <polygon points="26,16 40,16 38,42 28,30" fill="#06C3DF" />
                 <polygon points="20,30 28,30 24,46" fill="#FF4B0A" />
               </svg>
-              <span className="font-display text-xl text-[#080808] uppercase tracking-wider">
+              <span className="font-display text-lg text-[#080808] uppercase tracking-wider">
                 VIP NUMBER SHOP
               </span>
             </div>
             <button
               onClick={onClose}
               aria-label="Close menu"
-              className="w-8 h-8 bg-white border-2 border-[#080808] text-[#080808] font-extrabold flex items-center justify-center hover:bg-[#FF4B0A] hover:text-white transition-colors"
+              className="w-8 h-8 bg-white border border-[#080808]/20 text-[#080808] text-sm font-bold flex items-center justify-center hover:border-[#080808]"
             >
               ✕
             </button>
           </div>
 
-          <div className="py-4 space-y-2 text-xs font-extrabold uppercase tracking-wider text-[#080808]">
+          <div className="py-4 space-y-2 text-xs font-bold uppercase tracking-wider text-[#080808]">
             <button
               onClick={() => {
                 onClose();
                 onResetCatalog();
               }}
-              className="w-full text-left px-3 py-2.5 bg-white border-2 border-[#080808] hover:bg-[#06C3DF] transition-colors"
+              className="w-full text-left px-3.5 py-2.5 bg-white border border-[#080808]/15 hover:border-[#06C3DF] transition-colors"
             >
-              All VIP Numbers
+              Browse All Numbers
             </button>
             <button
               onClick={() => {
                 onClose();
                 onSelectCategory('00001');
               }}
-              className="w-full text-left px-3 py-2.5 bg-white border-2 border-[#080808] hover:bg-[#06C3DF] transition-colors"
+              className="w-full text-left px-3.5 py-2.5 bg-white border border-[#080808]/15 hover:border-[#06C3DF] transition-colors"
             >
-              00001 Series
+              00001 Executive Series
             </button>
             <button
               onClick={() => {
                 onClose();
                 onSelectCategory('88888');
               }}
-              className="w-full text-left px-3 py-2.5 bg-white border-2 border-[#080808] hover:bg-[#06C3DF] transition-colors"
+              className="w-full text-left px-3.5 py-2.5 bg-white border border-[#080808]/15 hover:border-[#06C3DF] transition-colors"
             >
-              88888 Repeats
+              88888 Repeating Series
             </button>
             <button
               onClick={() => {
                 onClose();
                 onOpenWishlist();
               }}
-              className="w-full text-left px-3 py-2.5 bg-[#06C3DF] border-2 border-[#080808] hover:bg-[#FF4B0A] hover:text-white transition-colors"
+              className="w-full text-left px-3.5 py-2.5 bg-[#06C3DF] border border-[#080808] text-[#080808] hover:bg-[#080808] hover:text-white transition-colors"
             >
-              Saved Numbers
+              Saved Wishlist
             </button>
+            <Link
+              href="/track"
+              onClick={onClose}
+              className="block w-full text-left px-3.5 py-2.5 bg-white border border-[#080808]/15 hover:border-[#06C3DF] transition-colors"
+            >
+              Track Order
+            </Link>
             <button
               onClick={() => {
                 onClose();
                 onShowInfo(
-                  'MNP Porting & Legal Ownership',
-                  'Every number is transferred via official TRAI-approved Mobile Number Portability (MNP) with a Unique Porting Code (UPC) directly in your Aadhaar/KYC name.'
+                  'MNP Ownership Transfer',
+                  'All transfers use the official TRAI Mobile Number Portability (MNP) Unique Porting Code (UPC) issued after payment verification.'
                 );
               }}
-              className="w-full text-left px-3 py-2.5 bg-white border-2 border-[#080808] hover:bg-[#06C3DF] transition-colors"
+              className="w-full text-left px-3.5 py-2.5 bg-white border border-[#080808]/15 hover:border-[#06C3DF] transition-colors"
             >
-              How Porting Works
+              How Transfer Works
             </button>
           </div>
         </div>
 
-        <div className="pt-4 border-t-2 border-[#080808]">
+        <div className="pt-4 border-t border-[#080808]/15">
           <button
             onClick={() => {
               onClose();
               openConciergeWhatsApp();
             }}
-            className="w-full py-3 bg-[#FF4B0A] border-2 border-[#080808] text-white font-display text-lg uppercase tracking-wider shadow-[3px_3px_0px_#080808] hover:bg-[#080808] transition-colors"
+            className="w-full py-3 bg-[#080808] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#FF4B0A] transition-colors"
           >
-            WHATSAPP CONCIERGE →
+            WhatsApp Support →
           </button>
         </div>
       </div>
